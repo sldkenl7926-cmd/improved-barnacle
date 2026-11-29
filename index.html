@@ -242,16 +242,18 @@ textarea.plain{width:100%;min-height:120px;border:1px solid var(--line);border-r
 .mroom .t{width:38px;height:38px;border-radius:12px;background:var(--yellow);display:grid;place-items:center;font-size:18px;flex:none}
 .mroom b{font-size:13px;display:block}
 .mroom small{font-size:10.5px;color:var(--dim)}
-@media (max-width:720px){
+@media (max-width:699px){
   #rail{display:none}
   .only-desktop{display:none!important}
   #top{height:54px;padding:0 8px}
-  .ttlwrap{max-width:52vw}
+  .ttlwrap{max-width:calc(100vw - 190px)}
   #roomTitle{font-size:16px}
+  #btnStar{display:none}
+  .hactions .pillbtn.hide-m{display:none!important}
+  .hactions .hbtn.hide-m{display:none!important}
   #chat{padding:4px 10px 8px}
   .msg .body{max-width:min(80%,520px)}
   .bub{font-size:14.5px}
-  .hactions .hbtn.hide-m{display:none}
   #drawer{width:100%;max-width:100%}
   .tiles{grid-template-columns:repeat(4,1fr);gap:6px}
   .tile .ta{width:34px;height:34px;font-size:18px}
@@ -262,10 +264,17 @@ textarea.plain{width:100%;min-height:120px;border:1px solid var(--line);border-r
   #composer{gap:2px;padding:6px 6px calc(6px + var(--safe-b))}
   .cbtn{width:36px;height:36px;font-size:17px}
   .csend{width:38px;height:38px}
-  .banner{font-size:11.5px;padding:8px 10px}
-  .banner .acts button{height:28px;font-size:11px;padding:0 9px}
+  .banner{font-size:11.5px;padding:8px 10px;flex-wrap:wrap;gap:6px}
+  .banner .grow{flex:1 1 calc(100% - 30px)}
+  .banner .acts{width:100%;justify-content:flex-end}
+  .banner .acts button{height:28px;font-size:11px;padding:0 10px}
+  .banner .x{padding:2px 4px}
+  .safety{font-size:10.5px;gap:4px}
+  .safety .right{margin-left:auto}
+  .safety span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #chips{max-width:none}
 }
-@media (min-width:721px){
+@media (min-width:700px){
   .only-mobile{display:none!important}
 }
 </style>
