@@ -30,6 +30,7 @@
   const p = new URLSearchParams(location.search);
   const t = p.get("t") || "pko-preview";
   const join = p.get("join") === "1" ? "&join=1" : "";
+  const landing = p.get("landing") === "1";
   document.getElementById("t").textContent = "방: " + t;
   const one = parseInt(p.get("w") || "0", 10);
   const frames = one
@@ -44,7 +45,7 @@
     const stage = document.getElementById("stage");
     stage.innerHTML = frames.map(function (f) {
       return '<div class="frame"><div class="cap"><span>' + f[0] + " · " + f[1] + "×" + f[2] + '</span><span class="st" data-st="' + f[1] + '">…</span></div>' +
-        '<iframe data-w="' + f[1] + '" src="./index.html?t=' + encodeURIComponent(t) + "&v=" + bust + "#t=" + encodeURIComponent(t) + join +
+        '<iframe data-w="' + f[1] + '" src="./index.html?v=' + bust + (landing ? "" : "&t=" + encodeURIComponent(t) + "#t=" + encodeURIComponent(t) + join) +
         '" style="width:' + f[1] + 'px;height:' + f[2] + 'px"></iframe></div>';
     }).join("");
     document.querySelectorAll("iframe").forEach(function (fr) {
