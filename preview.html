@@ -27,8 +27,9 @@
     ["PC", 1280, 800]
   ];
   document.getElementById("stage").innerHTML = frames.map(function(f){
+    var bust = "&v=" + Date.now();
     return '<div class="frame"><div class="cap">' + f[0] + ' · ' + f[1] + '×' + f[2] + '</div>' +
-      '<iframe src="./index.html?t=' + encodeURIComponent(t) + '#t=' + encodeURIComponent(t) +
+      '<iframe src="./index.html?t=' + encodeURIComponent(t) + bust + '#t=' + encodeURIComponent(t) +
       '" style="width:' + f[1] + 'px;height:' + f[2] + 'px"></iframe></div>';
   }).join("");
 </script>
