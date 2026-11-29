@@ -78,14 +78,14 @@ input,textarea{font-family:inherit;color:inherit}
 
 /* ---------- 배너 ---------- */
 #banners{flex:none;padding:0 12px}
-.banner{background:#F7E45C;border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:10px;font-size:12.5px;line-height:1.45;margin-bottom:6px}
+.banner{position:relative;background:#F7E45C;border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:10px;font-size:12.5px;line-height:1.45;margin-bottom:6px}
 .banner .grow{flex:1;min-width:0}
 .banner b{font-weight:800}
 .banner .small{display:block;font-size:11.5px;color:#4B4A1C;margin-top:1px}
 .banner .acts{display:flex;gap:6px;flex:none}
 .banner .acts button{height:30px;border-radius:999px;border:0;padding:0 12px;font-size:12px;font-weight:800;background:#fff}
 .banner .acts button.hot{background:var(--yellow);color:#191F24;font-weight:800}
-.banner .x{background:none;border:0;font-size:14px;color:#5C5410;padding:4px}
+.banner .x{position:absolute;top:3px;right:3px;background:none;border:0;font-size:13px;color:#5C5410;padding:4px}
 .safety{background:#fff;border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:11px;color:#5A6C7D;margin-bottom:6px}
 .safety .right{margin-left:auto;display:flex;gap:8px;align-items:center}
 .chip-toggle{border:0;background:#EFF4F9;border-radius:999px;padding:2px 8px;font-size:10.5px;color:#41566B;font-weight:700}
@@ -265,10 +265,10 @@ textarea.plain{width:100%;min-height:120px;border:1px solid var(--line);border-r
   .cbtn{width:36px;height:36px;font-size:17px}
   .csend{width:38px;height:38px}
   .banner{font-size:11.5px;padding:8px 10px;flex-wrap:wrap;gap:6px}
-  .banner .grow{flex:1 1 calc(100% - 30px)}
+  .banner .grow{flex:1 1 calc(100% - 24px);padding-right:18px}
   .banner .acts{width:100%;justify-content:flex-end}
   .banner .acts button{height:28px;font-size:11px;padding:0 10px}
-  .banner .x{padding:2px 4px}
+  .banner .x{padding:3px}
   .safety{font-size:10.5px;gap:4px}
   .safety .right{margin-left:auto}
   .safety span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
