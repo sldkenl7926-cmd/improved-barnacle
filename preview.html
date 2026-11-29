@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피클 오피스 · 화면 미리보기 (Z Fold8 / 태블릿 / PC)</title>
+<style>
+  html,body{margin:0;background:#05070b;color:#e8eef8;font-family:-apple-system,"Noto Sans KR",system-ui,sans-serif}
+  .bar{padding:10px 16px;font-size:13px;color:#8d9ab3;border-bottom:1px solid #1c2333}
+  .bar b{color:#e8eef8}
+  .stage{display:flex;gap:18px;align-items:flex-start;padding:18px;overflow-x:auto}
+  .frame{flex:none;background:#0d1016;border:1px solid #29334a;border-radius:26px;padding:8px}
+  .cap{font-size:11px;color:#63708c;padding:6px 4px 2px;text-align:center}
+  iframe{border:0;border-radius:20px;background:#0d1016;display:block}
+</style>
+</head>
+<body>
+<div class="bar">🏢 <b>피클 오피스</b> 화면 미리보기 — <span id="t"></span></div>
+<div class="stage" id="stage"></div>
+<script>
+  const p = new URLSearchParams(location.search);
+  const t = p.get("t") || "pko-preview";
+  document.getElementById("t").textContent = "방: " + t;
+  const frames = [
+    ["Z Fold8 바깥(모바일)", 390, 844],
+    ["태블릿 / Fold 펼침", 720, 900],
+    ["PC", 1280, 800]
+  ];
+  document.getElementById("stage").innerHTML = frames.map(function(f){
+    return '<div class="frame"><div class="cap">' + f[0] + ' · ' + f[1] + '×' + f[2] + '</div>' +
+      '<iframe src="./index.html?t=' + encodeURIComponent(t) + '#t=' + encodeURIComponent(t) +
+      '" style="width:' + f[1] + 'px;height:' + f[2] + 'px"></iframe></div>';
+  }).join("");
+</script>
+</body>
+</html>
