@@ -55,7 +55,8 @@ input,textarea{font-family:inherit;color:inherit}
 #app{display:flex;height:100dvh;overflow:hidden}
 #rail{width:92px;flex:0 0 92px;display:flex;flex-direction:column;align-items:center;padding:12px 0 10px;gap:8px;overflow-y:auto;overflow-x:hidden}
 #railRooms{display:flex;flex-direction:column;gap:10px;align-items:center}
-.railitem{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#2B3B4A;padding:0}
+.railitem{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#2B3B4A;padding:0;width:100%;max-width:92px}
+.railitem .lab{max-width:84px;width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .railtile{width:54px;height:54px;border-radius:17px;background:rgba(255,255,255,.72);display:grid;place-items:center;font-size:22px;position:relative;border:2px solid transparent;box-shadow:0 2px 6px rgba(20,40,60,.06)}
 .railtile.on{background:var(--yellow);border-color:rgba(25,31,36,.14)}
 .railtile .cnt{position:absolute;top:-4px;right:-4px;background:#FF4D4D;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
@@ -290,9 +291,9 @@ textarea.plain{width:100%;min-height:120px;border:1px solid var(--line);border-r
 <div id="app" class="hidden">
   <aside id="rail">
     <div id="railRooms"></div>
-    <button class="railitem" id="railAdd"><span class="railtile" style="background:rgba(255,255,255,.55);font-size:26px">+</span>새 방</button>
+    <button class="railitem" id="railAdd"><span class="railtile" style="background:rgba(255,255,255,.55);font-size:26px">+</span><span class="lab">새 방</span></button>
     <div class="railspacer"></div>
-    <button class="railitem" id="railMe"><span class="railtile" style="font-size:20px" id="railMeFace">🧑</span>내 셋톡</button>
+    <button class="railitem" id="railMe"><span class="railtile" style="font-size:20px" id="railMeFace">🧑</span><span class="lab">내 셋톡</span></button>
   </aside>
 
   <div id="main">
@@ -947,7 +948,7 @@ function renderRail(){
   host.innerHTML=S.rooms.map(r=>{
     const t=tplOf(r);
     return '<button class="railitem" data-room="'+esc(r.code)+'"><span class="railtile '+(r.code===S.active?"on":"")+'">'+esc(t.emoji)+
-      (r.unread?'<span class="cnt">'+(r.unread>99?"99+":r.unread)+'</span>':"")+'</span>'+esc((r.name||"방").slice(0,6))+'</button>';
+      (r.unread?'<span class="cnt">'+(r.unread>99?"99+":r.unread)+'</span>':"")+'</span><span class="lab">'+esc((r.name||"방").slice(0,8))+'</span></button>';
   }).join("");
   $$("#railRooms [data-room]").forEach(b=>b.onclick=()=>switchRoom(b.dataset.room));
   const face=$("#railMeFace"); if(face) face.textContent=myEmoji();
