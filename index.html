@@ -43,6 +43,9 @@ input,textarea{font-family:inherit;color:inherit}
 .avpick{width:42px;height:42px;border-radius:50%;border:2px solid transparent;background:#fff;font-size:21px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(20,40,60,.08)}
 .avpick.on{border-color:#191F24;box-shadow:0 0 0 3px rgba(25,31,36,.1)}
 .linkline{display:block;margin:12px auto 0;background:none;border:0;color:#243442;text-decoration:underline;font-size:13.5px}
+.recentrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:14px 0 2px}
+.recentrow .rl{font-size:11px;color:#3E5266;align-self:center;margin-right:2px}
+.rchip{background:#fff;border:1px solid rgba(25,31,36,.08);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;box-shadow:0 1px 3px rgba(20,40,60,.06);max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .landcard{background:#fff;border-radius:20px;text-align:left;margin:22px 0 0;padding:6px 16px;box-shadow:var(--shadow)}
 .landcard h3{font-size:14.5px;margin:14px 0 4px}
 .feat{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
@@ -2117,6 +2120,12 @@ function showLanding(){
     $("#landLoad").onclick=()=>openLoadRooms();
   }
   $("#landJoinCode").onclick=()=>openJoinCode();
+  $$("#landBody [data-recent]").forEach(b=>b.onclick=()=>{
+    const c=b.dataset.recent;
+    if(!S.rooms.find(x=>x.code===c)) return;
+    S.active=c; save(); history.replaceState(null,"","#t="+c);
+    renderAll(); connect();
+  });
 }
 function landingHTML(){
   const me=S.me||{name:"",emoji:"🐻"};
@@ -2129,6 +2138,7 @@ function landingHTML(){
     '<button class="bigbtn" id="landMake" style="margin-top:10px">💬 내 채팅방 만들기</button>'+
     '<button class="linkline" id="landLoad">예전에 쓰던 방 불러오기</button>'+
     '<button class="linkline" id="landJoinCode" style="margin-top:6px">초대 코드로 들어가기</button>'+
+    (S.rooms.length? '<div class="recentrow"><span class="rl">최근 방</span>'+S.rooms.slice(-3).reverse().map(r=>'<button class="rchip" data-recent="'+esc(r.code)+'">'+esc(tplOf(r).emoji+" "+r.name)+'</button>').join("")+'</div>' : '')+
     '<div class="landcard"><h3>피클 오피스에만 있는 것</h3>'+
       '<div class="feat"><span class="fi">👑</span><span><b>팀장 AI가 일을 나눠요</b><span>AI들이 한꺼번에 떠들지 않게, 팀장이 순서를 정하고 “부이 → 키링”처럼 차례로 답해 결론까지 내요</span></span></div>'+
       '<div class="feat"><span class="fi">⚡</span><span><b>부를 때만 답해요</b><span>부르지 않은 AI는 조용히 있어요. 키가 없으면 내 AI 앱에 붙여 넣어 답을 가져와요</span></span></div>'+
