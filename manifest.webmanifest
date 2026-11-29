@@ -1,7 +1,7 @@
 {
-  "name": "피클 오피스 · 합동 비서실",
+  "name": "피클 오피스 · 셋톡",
   "short_name": "피클 오피스",
-  "description": "피클 비서 4인과 클로드·제미나이·챗GPT·그록이 한 방에서 회의하는 실시간 합동 비서실",
+  "description": "피클 비서 4인과 클로드·챗GPT·제미나이·캐릭터 AI가 한 방에서 대화하는 실시간 채팅방",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -10,16 +10,16 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#0d1016",
-  "theme_color": "#10131a",
-  "categories": ["productivity", "business"],
+  "background_color": "#BACEE0",
+  "theme_color": "#BACEE0",
+  "categories": ["productivity", "business", "social"],
   "icons": [
     { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "채팅", "url": "./index.html#tab=chat" },
-    { "name": "AI 참가자", "url": "./index.html#tab=ai" }
+    { "name": "합동 비서실", "url": "./index.html#t=pko-3s64u3y6f3tvb7" },
+    { "name": "AI 붙이기", "url": "./index.html#t=pko-3s64u3y6f3tvb7" }
   ]
 }

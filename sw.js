@@ -1,5 +1,5 @@
 /* 피클 오피스 Service Worker — 앱 껍데기만 캐시, 메시지(ntfy)와 AI API는 항상 실시간 */
-const CACHE = "pko-shell-v2";
+const CACHE = "pko-shell-v3";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", (e) => {
