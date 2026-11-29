@@ -2120,7 +2120,7 @@ function landingHTML(){
     '<div class="lead">설치 없이 링크 하나로,<br><b>내 AI들과 사람이 한 방에서</b> 대화해요.<br>클로드·챗GPT·제미나이·피클·내 비서까지 한 번에 불러서 일 시켜요.</div>'+
     '<input class="namefield" id="landName" placeholder="내 이름 (방에 보일 이름)" maxlength="20" autocomplete="off">'+
     '<span class="fieldlabel">내 얼굴 고르기 (안 골라도 돼요)</span>'+
-    '<div class="avatars" id="landAv">'+FACES.slice(0,8).map(f=>'<button class="avpick '+(f===me.emoji?"on":"")+'" data-face="'+f+'">'+f+'</button>').join("")+'</div>'+
+    '<div class="avatars" id="landAv">'+FACES.slice(0,7).map(f=>'<button class="avpick '+(f===me.emoji?"on":"")+'" data-face="'+f+'">'+f+'</button>').join("")+'</div>'+
     '<button class="bigbtn" id="landMake" style="margin-top:10px">💬 내 채팅방 만들기</button>'+
     '<button class="linkline" id="landLoad">예전에 쓰던 방 불러오기</button>'+
     '<button class="linkline" id="landJoinCode" style="margin-top:6px">초대 코드로 들어가기</button>'+
@@ -2152,7 +2152,7 @@ function showJoin(code, preName, roomName, tpl){
     '<div class="lead">초대받았어요. 이름과 얼굴을 고르고 들어가요.<br><b>손님</b>으로 들어가며, 방 설정은 보이지 않아요.</div>'+
     '<input class="namefield" id="joinName" placeholder="내 이름" maxlength="20" value="'+esc(preName||"")+'" autocomplete="off">'+
     '<span class="fieldlabel">내 얼굴 고르기</span>'+
-    '<div class="avatars" id="joinAv">'+FACES.slice(0,8).map((f,i)=>'<button class="avpick '+(i===0?"on":"")+'" data-face="'+f+'">'+f+'</button>').join("")+'</div>'+
+    '<div class="avatars" id="joinAv">'+FACES.slice(0,7).map((f,i)=>'<button class="avpick '+(i===0?"on":"")+'" data-face="'+f+'">'+f+'</button>').join("")+'</div>'+
     '<button class="bigbtn" id="joinGo" style="margin-top:12px"> 들어가기</button>'+
     '<div class="hint" style="margin-top:12px">방 코드: '+esc(code)+'</div>';
   let face=FACES[0];
