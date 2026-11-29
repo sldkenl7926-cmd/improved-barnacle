@@ -617,11 +617,15 @@ function aliases(){
   return m;
 }
 function mentionsOf(text){
-  const A=aliases(), out=[];
-  const re=/@([가-힣A-Za-z0-9_\-]+)/g; let m;
-  while((m=re.exec(String(text||"")))){
-    const w=m[1]; const id=A[w]||A[w.toLowerCase()];
-    if(id && !out.includes(id)) out.push(id);
+  const A=aliases(), t=String(text||""), out=[];
+  const names=Object.keys(A).sort((a,b)=>b.length-a.length);
+  let i=0;
+  while((i=t.indexOf("@",i))>=0){
+    const rest=t.slice(i+1);
+    let hit=null;
+    for(const n of names){ if(n && rest.startsWith(n)){ hit=n; break; } }
+    if(hit){ const id=A[hit]; if(id && !out.includes(id)) out.push(id); i+=1+hit.length; }
+    else i++;
   }
   return out;
 }
@@ -1439,7 +1443,7 @@ function openParticipants(focusId, askedText){
   if(q("#pAddCustom")) q("#pAddCustom").onclick=()=>openAIKey(null,true);
   box.querySelectorAll("[data-act]").forEach(b=>{
     const id=b.dataset.id;
-    if(b.dataset.act==="call") b.onclick=()=>{ closeModal(); const inp=$("#input"); inp.value="@ "+displayOf(id).name+" "; autosize(inp); inp.focus(); };
+    if(b.dataset.act==="call") b.onclick=()=>{ closeModal(); const inp=$("#input"); inp.value="@"+displayOf(id).name+" "; autosize(inp); updateSendBtn(); inp.focus(); };
     if(b.dataset.act==="lead") b.onclick=()=>{ room().leader=id; save(); openParticipants(); toast(displayOf(id).name+"을(를) 팀장으로 지정했어요"); };
     if(b.dataset.act==="del") b.onclick=()=>{ detachAI(id); openParticipants(); };
   });
@@ -1484,7 +1488,7 @@ function openAttach(id, askedText){
   html+='</div>';
   openModal(html);
   const box=$("#modalBox"), q=s=>box.querySelector(s);
-  if(q("#aCall")) q("#aCall").onclick=()=>{ closeModal(); const inp=$("#input"); inp.value="@ "+d.name+" "; autosize(inp); inp.focus(); };
+  if(q("#aCall")) q("#aCall").onclick=()=>{ closeModal(); const inp=$("#input"); inp.value="@"+d.name+" "; autosize(inp); updateSendBtn(); inp.focus(); };
   if(q("#aLead")) q("#aLead").onclick=()=>{ room().leader=id; save(); closeModal(); toast(d.name+"을(를) 팀장으로 지정"); openParticipants(); };
   if(q("#aToggle")) q("#aToggle").onclick=()=>{ inRoom(id)? detachAI(id):attachAI(id); closeModal(); openParticipants(); };
   if(q("#aKey")) q("#aKey").onclick=()=>openAIKey(id,false);
