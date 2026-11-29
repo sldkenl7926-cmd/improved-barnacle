@@ -84,7 +84,7 @@ input,textarea{font-family:inherit;color:inherit}
 .banner .small{display:block;font-size:11.5px;color:#4B4A1C;margin-top:1px}
 .banner .acts{display:flex;gap:6px;flex:none}
 .banner .acts button{height:30px;border-radius:999px;border:0;padding:0 12px;font-size:12px;font-weight:800;background:#fff}
-.banner .acts button.hot{background:#191F24;color:#fff}
+.banner .acts button.hot{background:var(--yellow);color:#191F24;font-weight:800}
 .banner .x{background:none;border:0;font-size:14px;color:#5C5410;padding:4px}
 .safety{background:#fff;border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:11px;color:#5A6C7D;margin-bottom:6px}
 .safety .right{margin-left:auto;display:flex;gap:8px;align-items:center}
@@ -96,7 +96,7 @@ input,textarea{font-family:inherit;color:inherit}
 .day{display:flex;justify-content:center;margin:14px 0 8px}
 .day span{background:#A9C0D5;color:#20303E;font-size:11.5px;padding:4px 11px;border-radius:999px;font-weight:600}
 .msg{display:flex;gap:8px;margin:3px 0;align-items:flex-end;max-width:100%}
-.msg .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none;margin-bottom:2px;background:#fff;box-shadow:0 1px 3px rgba(20,40,60,.1);cursor:pointer}
+.msg .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none;margin-bottom:16px;background:#fff;box-shadow:0 1px 3px rgba(20,40,60,.1);cursor:pointer}
 .msg .body{min-width:0;max-width:min(78%,620px)}
 .msg .who{font-size:11.5px;color:#33465A;margin:0 0 3px 2px;display:flex;gap:5px;align-items:center}
 .msg .who .tag{font-size:9.5px;background:rgba(255,255,255,.7);border-radius:5px;padding:1px 4px;color:#3E5366}
@@ -212,7 +212,7 @@ textarea.plain{width:100%;min-height:120px;border:1px solid var(--line);border-r
 #drawer.show{transform:translateX(0)}
 .dhead{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line);flex:none}
 .dhead b{font-size:15px}
-.dhead .x{margin-left:auto;border:0;background:none;font-size:16px;width:30px;height:30px;border-radius:50%}
+.dhead .x{margin-left:0;margin-right:2px;border:0;background:none;font-size:16px;width:30px;height:30px;border-radius:50%}
 .dbody{overflow-y:auto;padding:12px 14px 24px;flex:1}
 .dquick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#fff;border-radius:16px;padding:12px 8px;box-shadow:0 1px 4px rgba(20,40,60,.05)}
 .dquick button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:700}
@@ -752,7 +752,8 @@ function beat(state, task){
   publish({kind:"status", from:myId(), name:myName(), state:state||"online", task:task||""}).catch(()=>{});
 }
 function myUrl(){ const u=new URL(location.href); u.hash="#t="+code(); return u.toString(); }
-function guestUrl(){ const u=new URL(location.href); u.hash="#t="+code()+"&join=1"; return u.toString(); }
+function guestUrl(){ const r=room(); const u=new URL(location.href);
+  u.hash="#t="+code()+"&join=1"+(r?"&r="+encodeURIComponent(r.name)+"&tp="+(r.tpl||"free"):""); return u.toString(); }
 
 /* ---------------- 사진 ---------------- */
 function loadImg(src){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=src; }); }
@@ -832,6 +833,11 @@ function msgHTML(m){
 }
 function emptyStateHTML(){
   const r=room(); const t=tplOf(r);
+  if(isGuest()){
+    return '<div class="empty-state"><p>'+esc((r.name||"방")+"에 들어왔어요.")+'</p>'+
+      '<div class="hint" style="margin-bottom:14px">'+esc(t.notice||"편하게 말을 걸어 주세요.")+'</div>'+
+      '<button class="estart" data-e="ai"><b>🤖 AI 붙이기</b><span>이 방에서 쓸 AI를 고를 수 있어요</span></button></div>';
+  }
   return '<div class="empty-state"><p>방이 준비됐어요. 누구를 부를까요?</p>'+
     '<button class="estart" data-e="invite"><b>👥 사람 초대하기</b><span>누르면 링크가 생겨요. 보내면 받은 사람이 이름만 쓰고 들어와요</span></button>'+
     '<button class="estart" data-e="ai"><b>🤖 AI 붙이기 (클로드·피클)</b><span>누르면 AI에게 보낼 말이 생겨요. AI에게 붙여 넣으면 연결돼요</span></button>'+
@@ -876,7 +882,9 @@ function aiStatusLine(r){
   if(!ids.length) return isGuest()? "손님으로 들어왔어요" : "AI를 붙이면 부를 때만 답해요";
   const present=ids.filter(id=>{
     const s=r.status[id];
-    return s && Date.now()-s.ts < 20*60*1000;
+    if(s && Date.now()-s.ts < 20*60*1000) return true;
+    const last=(r.log||[]).slice(-60).reverse().find(m=>m.from===id);
+    return !!(last && Date.now()-last.ts < 20*60*1000);
   });
   if(!present.length){
     const names=ids.slice(0,3).map(id=>displayOf(id).name).join("·");
@@ -952,6 +960,7 @@ function renderAll(){
   if(!r){ showLanding(); return; }
   $("#landing").classList.add("hidden");
   $("#app").classList.remove("hidden");
+  $("#btnRename").classList.toggle("hidden", isGuest());
   renderRail(); renderHeader(); renderBanners(); renderLog(); renderChips();
   $("#input").placeholder = "메시지 입력";
 }
@@ -1847,7 +1856,8 @@ function renderOfficeBody(){
   let html='<div class="sect">참가자 상태 <span class="n">5분마다 갱신</span></div><div class="list">';
   html+=ids.map(id=>{
     const d=displayOf(id); const st=r.status[id];
-    const live=st && Date.now()-st.ts<20*60*1000;
+    const lastChat=(r.log||[]).slice(-80).reverse().find(m=>m.from===id);
+    const live=(st && Date.now()-st.ts<20*60*1000) || (lastChat && Date.now()-lastChat.ts<20*60*1000);
     const state=live? (st.state==="working"?"작업 중":st.state==="meeting"?"회의 중":st.state==="rest"?"쉬는 중":"온라인") : "대기";
     return '<div class="li"><div class="av">'+esc(d.emoji)+'</div><div class="g"><b>'+esc(d.name)+'</b><small>'+esc(live?(st.task||state):(AGENTS[id]?"아직 안 들어옴":"키 없음/대기"))+'</small></div><span class="chip-toggle">'+esc(state)+'</span></div>';
   }).join("");
@@ -1926,7 +1936,7 @@ function drawerHTML(){
     '<button data-d="export"><span class="qi" style="background:#EAF2FB">⬇️</span>내보내기</button>'+
     '<button data-d="notify"><span class="qi" style="background:#F1EDFB">🔔</span>알림 '+(S.notify?"끄기":"켜기")+'</button>'+
   '</div>'+
-  '<button class="dcard" data-d="copyaddr"><span class="ico">📋</span><span class="g"><b>내 주소 복사</b><small>다른 기기에서 나로 들어가기 · 손님 링크</small></span></button>'+
+  '<button class="dcard" data-d="copyaddr"><span class="ico">🔗</span><span class="g"><b>손님 초대 링크 복사</b><small>받은 사람은 이름만 쓰고 손님으로 들어와요</small></span></button>'+
   '<div class="dcard col"><div class="top"><span class="ico">👥</span><span class="g"><b>대화상대</b><small>사람 '+(people+1)+' · AI '+aiCount+'</small></span><button class="link" data-d="office">≡ 비서실 현황</button></div>'+
     '<button class="plus" data-d="invite">＋ 초대하기</button>'+
     (r.ai||[]).slice(0,6).map(id=>'<div class="li" style="border:0;padding:5px 0"><div class="av" style="width:28px;height:28px;font-size:14px">'+esc(displayOf(id).emoji)+'</div><div class="g"><b style="font-size:12.5px">'+esc(displayOf(id).name)+(r.leader===id?' 👑':"")+'</b></div></div>').join("")+
@@ -2052,7 +2062,10 @@ function parseHash(){
   const th=/[#&]t=([A-Za-z0-9_\-]+)/.exec(h) || /[?&]t=([A-Za-z0-9_\-]+)/.exec(s);
   const join=/[#&]join=1/.test(h);
   const nm=/[#&]n=([^&]+)/.exec(h);
-  return {code:th?th[1]:"", join, name:nm?decodeURIComponent(nm[1]):""};
+  const rn=/[#&]r=([^&]+)/.exec(h);
+  const tp=/[#&]tp=([a-z]+)/.exec(h);
+  return {code:th?th[1]:"", join, name:nm?decodeURIComponent(nm[1]):"",
+          roomName:rn?decodeURIComponent(rn[1]):"", tpl:(tp&&TEMPLATES[tp[1]])?tp[1]:""};
 }
 
 function showLanding(){
@@ -2105,14 +2118,17 @@ function openLoadRooms(){
   openModal(html);
   $$("#modalBox [data-load]").forEach(b=>b.onclick=()=>{ closeModal(); S.active=b.dataset.load; save(); history.replaceState(null,"","#t="+b.dataset.load); renderAll(); connect(); });
 }
-function showJoin(code, preName){
+function showJoin(code, preName, roomName, tpl){
+  const existing=S.rooms.find(x=>x.code===code);
+  if(existing && roomName){ existing.name=roomName; }
+  if(existing && tpl && TEMPLATES[tpl] && existing.role==="guest"){ existing.tpl=tpl; }
   $("#app").classList.add("hidden");
   const L=$("#landing"); L.classList.remove("hidden");
-  const tpl="free";
+  const tp = (existing && existing.tpl) || tpl || "free";
   $("#landBody").innerHTML=
-    '<div class="logo">'+esc(TEMPLATES[tpl].emoji)+'</div>'+
-    '<h1>초대받았어요</h1>'+
-    '<div class="lead">이름과 얼굴을 고르고 들어가요.<br><b>손님</b>으로 들어가며, 방 설정은 보이지 않아요.</div>'+
+    '<div class="logo">'+esc((TEMPLATES[tp]||TEMPLATES.free).emoji)+'</div>'+
+    '<h1>'+esc(roomName||"초대받았어요")+'</h1>'+
+    '<div class="lead">초대받았어요. 이름과 얼굴을 고르고 들어가요.<br><b>손님</b>으로 들어가며, 방 설정은 보이지 않아요.</div>'+
     '<input class="namefield" id="joinName" placeholder="내 이름" maxlength="20" value="'+esc(preName||"")+'" autocomplete="off">'+
     '<span class="fieldlabel">내 얼굴 고르기</span>'+
     '<div class="avatars" id="joinAv">'+FACES.slice(0,8).map((f,i)=>'<button class="avpick '+(i===0?"on":"")+'" data-face="'+f+'">'+f+'</button>').join("")+'</div>'+
@@ -2126,7 +2142,7 @@ function showJoin(code, preName){
   $("#joinGo").onclick=()=>{
     const nm=($("#joinName").value||"").trim();
     if(!nm){ toast("이름을 넣어 주세요"); return; }
-    const r=S.rooms.find(x=>x.code===code) || (function(){ const n=blankRoom(code,"초대받은 방","free","guest"); S.rooms.push(n); return n; })();
+    const r=S.rooms.find(x=>x.code===code) || (function(){ const n=blankRoom(code,roomName||"초대받은 방",tp,"guest"); S.rooms.push(n); return n; })();
     r.role="guest";
     r.me={id:(r.me&&r.me.id)||("guest-"+Math.random().toString(36).slice(2,7)), name:nm.slice(0,20), emoji:face};
     S.active=code; save();
@@ -2139,12 +2155,12 @@ function boot(){
   if(h.code){
     let r=S.rooms.find(x=>x.code===h.code);
     if(!r){
-      r=blankRoom(h.code, h.join?"초대받은 방":"합동 비서실", "office", h.join?"guest":"owner");
+      r=blankRoom(h.code, h.join?(h.roomName||"초대받은 방"):"합동 비서실", h.tpl||"office", h.join?"guest":"owner");
       S.rooms.push(r);
     }
     S.active=h.code; save();
-    if(h.join && r.role!=="guest"){ showJoin(h.code, h.name); }
-    else if(h.join && r.role==="guest" && !(r.me&&r.me.name)){ showJoin(h.code,h.name); }
+    if(h.join && r.role!=="guest"){ showJoin(h.code, h.name, h.roomName, h.tpl); }
+    else if(h.join && r.role==="guest" && !(r.me&&r.me.name)){ showJoin(h.code,h.name,h.roomName,h.tpl); }
     else {
       (r.log||[]).forEach(m=>{ if(m.id) seen.add(m.id); });
       r.unread=0;
@@ -2187,6 +2203,7 @@ function boot(){
   });
   $("#btnStar").onclick=()=>{ const r=room(); if(!r) return; r.starred=!r.starred; save(); renderHeader(); toast(r.starred?"즐겨찾기에 넣었어요":"뺐어요"); };
   $("#btnRename").onclick=()=>{ closeAllModals(); openRoomSettings(); };
+  $("#btnRename").classList.toggle("hidden", isGuest());
   $("#btnMobRooms").onclick=()=>{ if(!S.rooms.length){ showLanding(); return; } openMobRooms(); };
   $("#mClose").onclick=closeMobRooms; $("#mobRoomsScrim").onclick=closeMobRooms;
   $("#railAdd").onclick=()=>openNewRoom();
@@ -2202,8 +2219,8 @@ function boot(){
   window.addEventListener("hashchange",()=>{
     const h=parseHash();
     if(h.code && h.code!==S.active){
-      if(!S.rooms.find(x=>x.code===h.code)) S.rooms.push(blankRoom(h.code, h.join?"초대받은 방":"합동 비서실","office",h.join?"guest":"owner"));
-      if(h.join) showJoin(h.code,h.name); else switchRoom(h.code);
+      if(!S.rooms.find(x=>x.code===h.code)) S.rooms.push(blankRoom(h.code, h.join?(h.roomName||"초대받은 방"):"합동 비서실", h.tpl||"office", h.join?"guest":"owner"));
+      if(h.join) showJoin(h.code,h.name,h.roomName,h.tpl); else switchRoom(h.code);
     }
     if(!h.code){ showLanding(); }
   });
