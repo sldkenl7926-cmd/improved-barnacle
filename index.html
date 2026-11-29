@@ -208,8 +208,8 @@ textarea.plain{width:100%;min-height:120px;border:1px solid var(--line);border-r
 /* ---------- ⋯ 서랍 ---------- */
 #drawerScrim{position:fixed;inset:0;background:rgba(20,35,50,.35);z-index:70;display:none}
 #drawerScrim.show{display:block}
-#drawer{position:fixed;top:0;right:0;height:100dvh;width:420px;max-width:92vw;background:#F7FAFC;z-index:80;transform:translateX(102%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(10,25,40,.18)}
-#drawer.show{transform:translateX(0)}
+#drawer{position:fixed;top:0;right:0;height:100dvh;width:420px;max-width:92vw;background:#F7FAFC;z-index:80;transform:translateX(102%);transition:transform .22s ease,visibility .22s;visibility:hidden;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(10,25,40,.18)}
+#drawer.show{transform:translateX(0);visibility:visible}
 .dhead{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line);flex:none}
 .dhead b{font-size:15px}
 .dhead .x{margin-left:0;margin-right:2px;border:0;background:none;font-size:16px;width:30px;height:30px;border-radius:50%}
@@ -235,8 +235,8 @@ textarea.plain{width:100%;min-height:120px;border:1px solid var(--line);border-r
 /* ---------- 모바일 ---------- */
 #mobRoomsScrim{position:fixed;inset:0;background:rgba(20,35,50,.35);z-index:70;display:none}
 #mobRoomsScrim.show{display:block}
-#mobRooms{position:fixed;top:0;left:0;height:100dvh;width:300px;max-width:86vw;background:#F7FAFC;z-index:80;transform:translateX(-102%);transition:transform .22s;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(10,25,40,.18)}
-#mobRooms.show{transform:translateX(0)}
+#mobRooms{position:fixed;top:0;left:0;height:100dvh;width:300px;max-width:86vw;background:#F7FAFC;z-index:80;transform:translateX(-102%);transition:transform .22s,visibility .22s;visibility:hidden;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(10,25,40,.18)}
+#mobRooms.show{transform:translateX(0);visibility:visible}
 .mroom{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:none;border:0;text-align:left;width:100%}
 .mroom.on{background:#fff;box-shadow:0 1px 4px rgba(20,40,60,.06)}
 .mroom .t{width:38px;height:38px;border-radius:12px;background:var(--yellow);display:grid;place-items:center;font-size:18px;flex:none}
@@ -311,7 +311,7 @@ textarea.plain{width:100%;min-height:120px;border:1px solid var(--line);border-r
         <button class="hbtn only-mobile" id="btnAIMini" title="AI 붙이기">🤖</button>
         <button class="hbtn hide-m" id="btnSearch" title="대화 검색">🔍</button>
         <button class="hbtn hide-m" id="btnSnack" title="간식 주기">🎁</button>
-        <button class="hbtn" id="btnMore" title="메뉴">⋯</button>
+        <button class="hbtn" id="btnMore" title="메뉴" aria-label="메뉴">⋯</button>
       </div>
     </header>
 
@@ -320,12 +320,12 @@ textarea.plain{width:100%;min-height:120px;border:1px solid var(--line);border-r
     <div id="chips"></div>
 
     <div id="composer">
-      <button class="cbtn" id="btnRobot" title="부를 AI 고르기">🤖</button>
-      <button class="cbtn" id="btnFile" title="파일 붙이기">📎</button>
-      <button class="cbtn" id="btnPhoto" title="사진 보내기">🖼️</button>
+      <button class="cbtn" id="btnRobot" title="부를 AI 고르기" aria-label="부를 AI 고르기">🤖</button>
+      <button class="cbtn" id="btnFile" title="파일 붙이기" aria-label="파일 붙이기">📎</button>
+      <button class="cbtn" id="btnPhoto" title="사진 보내기" aria-label="사진 보내기">🖼️</button>
       <div class="cwrap"><textarea id="input" rows="1" placeholder="메시지 입력" autocomplete="off"></textarea></div>
-      <button class="cbtn" id="btnMic" title="말로 입력">🎤</button>
-      <button class="csend" id="btnSend" disabled title="보내기">↑</button>
+      <button class="cbtn" id="btnMic" title="말로 입력" aria-label="말로 입력">🎤</button>
+      <button class="csend" id="btnSend" disabled title="보내기" aria-label="보내기">↑</button>
     </div>
     <div id="aiPop" class="hidden"></div>
   </div>
@@ -756,8 +756,12 @@ function setConn(st){ conn=st; renderHeader(); }
 let beatT=0;
 function beat(state, task){
   if(!code()) return;
-  if(Date.now()-beatT<60000) return;
+  const bk="poffice.beat:"+code();
+  let last=beatT||0;
+  try{ last=Math.max(last, Number(localStorage.getItem(bk)||0)); }catch(e){}
+  if(Date.now()-last < 5*60*1000) return;
   beatT = Date.now();
+  try{ localStorage.setItem(bk, String(beatT)); }catch(e){}
   publish({kind:"status", from:myId(), name:myName(), state:state||"online", task:task||""}).catch(()=>{});
 }
 function myUrl(){ const u=new URL(location.href); u.hash="#t="+code(); return u.toString(); }
@@ -1019,6 +1023,7 @@ function dispatchToAI(text, ms){
   const r=room(); if(!r) return;
   let targets;
   if(ms.includes("all")) targets=(r.ai||[]).slice();
+  else if(!ms.length && !S.onlyCalled) targets=(r.ai||[]).filter(id=>aiInfo(id)&&aiInfo(id).enabled);
   else targets=ms.filter(id=>id!=="all");
   // 방에 없는 AI를 부르면 자동으로 넣는다
   targets.forEach(id=>{ if(id!==USER_ID && displayOf(id).kind!=="guest" && !inRoom(id)) attachAI(id); });
@@ -1457,9 +1462,9 @@ function openAttach(id, askedText){
       esc(api.keyHint||"")+(api.keyUrl?' · <a href="'+esc(api.keyUrl)+'" target="_blank" rel="noopener">키 받기</a>':"")+
       '<br>키는 <b>이 기기의 localStorage에만</b> 저장되고 방으로 전송되지 않아요.</div>'+
       (api.model?'<div class="sub" style="margin-top:6px">모델: <b>'+esc(api.model)+'</b></div>':"")+'</div>';
-    html+='<div class="row"><button class="btn y" id="aKey">'+(api.hasKey?"키·모델 바꾸기":"🔑 키 넣기")+'</button>'+
+    html+='<div class="row">'+(isOwner()?'<button class="btn y" id="aKey">'+(api.hasKey?"키·모델 바꾸기":"🔑 키 넣기")+'</button>':"")+
       '<button class="btn" id="aToggle">'+(inRoom(id)?"방에서 빼기":"방에 넣기")+'</button>'+
-      (api.fixed?'<button class="btn" id="aModels">🔄 모델 목록</button>':"")+'</div>';
+      (api.fixed&&isOwner()?'<button class="btn" id="aModels">🔄 모델 목록</button>':"")+'</div>';
     if(api.hasKey) html+='<div class="row"><button class="btn sm" id="aTest">테스트: "안녕" 보내기</button></div>';
     html+='<div class="hint" style="margin-top:8px">키가 없어도 내 챗GPT·클로드 앱으로 답하게 할 수 있어요 → 아래 <b>보낼 말 복사</b>로 대화를 붙여넣고, 답을 <b>AI 답 올리기</b>로 가져오세요.</div>';
     if(!api.enabled) html+='<div class="row"><button class="btn" id="aBridge">📋 대화 복사해서 내 앱에서 답 받기</button></div>';
@@ -1613,7 +1618,7 @@ function openNewRoom(preset){
   const box=$("#modalBox");
   let aiSel=TEMPLATES[sel].ai.slice();
   function paintAIs(){
-    box.querySelector("#nrAIs").innerHTML=Object.keys(AGENTS).map(id=>tileHTML(id, inRoom(id)?"있음":"")).join("")+APIS.slice(0,4).map(id=>tileHTML(id,"")).join("");
+    box.querySelector("#nrAIs").innerHTML=Object.keys(AGENTS).map(id=>tileHTML(id,"")).join("")+APIS.slice(0,4).map(id=>tileHTML(id,"")).join("");
     box.querySelectorAll("#nrAIs [data-ai]").forEach(b=>{
       const id=b.dataset.ai;
       b.classList.toggle("on", aiSel.includes(id));
@@ -1649,7 +1654,7 @@ function openInvite(){
   html+='<button class="estart" id="ivAI"><b>🤖 AI 넣기 (클로드·챗GPT·피클)</b><span>키가 있으면 바로 답하고, 없으면 복붙 연결이에요</span></button>';
   html+='<button class="estart" id="ivConsult"><b>💬 1:1 상담방 차려 드리기</b><span>손님 1명만 들어오는 방을 새로 만들어 링크를 보내요</span></button>';
   html+='<button class="estart" id="ivCode"><b>🔑 초대 코드 복사</b><span>'+esc(code())+'</span></button>';
-  html+='<div class="hint" style="margin-top:10px">'+esc(guestUrl())+'</div>';
+  html+='<div class="hint" style="margin-top:10px">링크는 복사해서 카톡·인스타에 붙여넣으면 돼요. 이 링크는 지금 이 화면에서만 보여요.</div>';
   html+='</div>';
   openModal(html);
   $("#ivGuest").onclick=()=>{ copyText(guestUrl()); };
@@ -1743,7 +1748,7 @@ function openMe(){
   html+='<div class="opt"><div class="g"><b>소리</b><small>새 글 알림음</small></div><div class="sw '+(S.sound?"on":"")+'" id="meSound"></div></div>';
   html+='<div class="opt"><div class="g"><b>부를 때만 답하기</b><small>@이름·@전체로 부른 AI만 답해요</small></div><div class="sw '+(S.onlyCalled?"on":"")+'" id="meOnly"></div></div>';
   html+='<div class="opt"><div class="g"><b>👑 팀장 AI</b><small>'+(r&&r.leader?esc(displayOf(r.leader).name):"없음")+'</small></div><button class="btn sm" id="meLead">바꾸기</button></div>';
-  html+='<div class="opt"><div class="g"><b>🤖 AI 키 관리</b><small>제미나이·클로드·챗GPT… 키는 이 기기에만</small></div><button class="btn sm" id="meKeys">열기</button></div>';
+  if(isOwner()) html+='<div class="opt"><div class="g"><b>🤖 AI 키 관리</b><small>제미나이·클로드·챗GPT… 키는 이 기기에만</small></div><button class="btn sm" id="meKeys">열기</button></div>';
   html+='<div class="opt"><div class="g"><b>📲 앱으로 설치</b><small>홈 화면에 추가 (PWA)</small></div><button class="btn sm" id="meInstall">설치</button></div>';
   html+='<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" id="meCopy">내 링크</button><button class="btn" id="meSearch">대화 검색</button><button class="btn" id="meSum">AI 요약</button><button class="btn" id="meExport">내보내기</button></div>';
   html+='<div class="row" style="margin-top:12px"><button class="btn danger" id="meClear">이 기기 대화 지우기</button></div>';
@@ -1756,7 +1761,7 @@ function openMe(){
   q("#meSound").onclick=()=>{ S.sound=!S.sound; save(); q("#meSound").classList.toggle("on",S.sound); };
   q("#meOnly").onclick=()=>{ S.onlyCalled=!S.onlyCalled; save(); q("#meOnly").classList.toggle("on",S.onlyCalled); };
   q("#meLead").onclick=()=>{ closeModal(); openLeaderPick(); };
-  q("#meKeys").onclick=()=>openKeyList();
+  if(q("#meKeys")) q("#meKeys").onclick=()=>openKeyList();
   q("#meInstall").onclick=doInstall;
   q("#meCopy").onclick=()=>copyText(myUrl());
   q("#meSearch").onclick=()=>{ closeModal(); openSearch(); };
