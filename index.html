@@ -841,6 +841,12 @@ function roleFor(id){
   if(AGENTS[id]) return AGENTS[id].role;
   return (PROVIDERS[id]||{}).role || "";
 }
+function msgDisplay(m){
+  const id = m && m.from;
+  if(id && (AGENTS[id] || aiInfo(id))) return displayOf(id);
+  return {name:(m && m.name) || displayOf(id).name, emoji:"💬", color:"#8d9ab3",
+          kind: id===meIs() ? "mine" : "guest", role:""};
+}
 function displayOf(id){
   if(AGENTS[id]){ const a=AGENTS[id]; return {name:a.name, emoji:a.emoji, color:a.color, kind:"pickle", role:a.role}; }
   const a = aiInfo(id);
@@ -1152,7 +1158,7 @@ function renderRecent(){
   const r=room(); const last=(r?r.log:[]).filter(m=>m.kind==="chat"&&!m.typing).slice(-6).reverse();
   if(!last.length){ host.innerHTML = `<div class="empty">아직 기록이 없습니다.</div>`; return; }
   host.innerHTML = last.map(m=>{
-    const a = displayOf(m.from);
+    const a = msgDisplay(m);
     return `<div class="row" style="margin-bottom:6px;padding:9px 10px">
       <span style="font-size:17px">${a.emoji}</span>
       <div class="g"><div class="ttl" style="font-size:13px">${esc(a.name)} <span style="font-weight:400;color:var(--dim2);font-size:11px">· ${hhmm(m.ts)}</span></div>
@@ -1210,7 +1216,7 @@ function renderLog(){
   list.forEach(m=>{
     const dk = dayKey(m.ts);
     if(dk!==lastDay){ out += `<div class="daysep">${dayLabel(m.ts)}</div>`; lastDay=dk; }
-    const a = displayOf(m.from);
+    const a = msgDisplay(m);
     const mine = m.from===meIs();
     const cls = ["msg", mine?"mine":"", m.pending?"pending":"", m.fail?"fail":"", m.typing?"typing":"", a.kind==="guest"?"sys":""].filter(Boolean).join(" ");
     const toTxt = (m.to&&m.to.length) ? " · "+m.to.map(t=> t==="all" ? "@전체" : "@"+(displayOf(t).name)).join(" ") : "";
@@ -2060,7 +2066,7 @@ function chatText(){
   const r=room(); if(!r) return "";
   const msgs=(r.log||[]).filter(m=>m.kind==="chat"&&!m.typing&&!m.fail);
   return "["+(r.name||"피클 오피스")+"]\n"+msgs.map(m=>{
-    const a=displayOf(m.from);
+    const a=msgDisplay(m);
     return "["+hhmm(m.ts)+"] "+a.name+": "+(m.text||"")+(m.image?" (사진: "+m.image+")":"");
   }).join("\n");
 }
@@ -2075,7 +2081,7 @@ function openSearch(){
     if(!q){ $("#searchRes").innerHTML=""; return; }
     const hits = (r.log||[]).filter(m=>m.kind==="chat"&&!m.typing&&((m.text||"").toLowerCase().includes(q)||displayOf(m.from).name.toLowerCase().includes(q))).slice(-40).reverse();
     $("#searchRes").innerHTML = hits.length? hits.map(m=>{
-      const a=displayOf(m.from);
+      const a=msgDisplay(m);
       return `<div class="row" style="padding:9px 10px"><span style="font-size:16px">${a.emoji}</span>
         <div class="g"><div class="ttl" style="font-size:12.5px">${esc(a.name)} <span style="font-weight:400;color:var(--dim2);font-size:10.5px">${dayLabel(m.ts)} ${hhmm(m.ts)}</span></div>
         <div class="sub" style="color:#c3cddf">${esc((m.text||"").slice(0,220))}</div></div></div>`;
