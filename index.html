@@ -290,6 +290,10 @@ pre{background:#0b0f16;border:1px solid var(--line);border-radius:11px;padding:1
   main{padding:18px}
   .log{max-height:calc(100dvh - 300px)}
 }
+@media(max-width:520px){
+  #btnCopyCtx,#btnPaste{display:none}
+  .log{max-height:calc(100dvh - 300px)}
+}
 </style>
 </head>
 <body>
@@ -1968,6 +1972,7 @@ function meetingSummary(){
 /* ---------------- 방 관리 ---------------- */
 function setRoom(c){
   if(!c || c===S.active) return;
+  if(!S.rooms.find(x=>x.code===c)) S.rooms.push(blankRoom(c, c, "office"));
   S.active=c; save();
   const r=room();
   seenIds.clear();
@@ -2361,6 +2366,10 @@ function boot(){
 
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") pollOnce(); });
   window.addEventListener("online", ()=>pollOnce());
+  window.addEventListener("hashchange", ()=>{
+    const hm = /^#t=([A-Za-z0-9_\-]+)/.exec(location.hash||"");
+    if(hm && hm[1] && hm[1]!==S.active) setRoom(hm[1]);
+  });
   setInterval(()=>{ renderDesks(); renderSide(); paintDbInfo(); }, 60000);
 
   renderAll(); setConn(ready()?"idle":"off");
