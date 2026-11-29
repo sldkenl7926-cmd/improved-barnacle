@@ -1373,6 +1373,7 @@ function tileHTML(id, sub){
   return '<button class="tile '+(on?"on":"")+'" data-ai="'+esc(id)+'"><span class="ta">'+esc(d.emoji)+'</span><b>'+esc(d.name)+'</b><span>'+esc(sub||"")+'</span></button>';
 }
 function openParticipants(focusId, askedText){
+  if(focusId && typeof focusId!=="string") focusId="";
   const r=room(); if(!r) return;
   const lead=r.leader? displayOf(r.leader):null;
   const apiSub=id=>{ const i=aiInfo(id); return i&&i.enabled? "연결됨":(PROVIDERS[id]&&PROVIDERS[id].free?"무료 키":"키 1회"); };
@@ -1446,6 +1447,7 @@ function openParticipants(focusId, askedText){
 }
 
 function openAttach(id, askedText){
+  if(typeof id!=="string") return;
   const r=room(); const d=displayOf(id);
   const api=aiInfo(id), ch=charInfo(id), ag=AGENTS[id];
   let html=sheetHead(d.name, esc(AGENTS[id]? AGENTS[id].role : (api?api.role:(ch?ch.desc:""))));
@@ -2199,7 +2201,7 @@ function boot(){
   $("#dClose").onclick=closeDrawer;
   $("#drawerScrim").onclick=closeDrawer;
   $("#btnInviteMini").onclick=openInvite;
-  $("#btnAIMini").onclick=openParticipants;
+  $("#btnAIMini").onclick=()=>openParticipants();
   $("#btnSearch").onclick=openSearch;
   $("#btnSnack").onclick=openSnack;
   $("#btnRobot").onclick=toggleAIPop;
