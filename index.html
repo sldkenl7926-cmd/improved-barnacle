@@ -1872,8 +1872,9 @@ function renderOfficeBody(){
     const d=displayOf(id); const st=r.status[id];
     const lastChat=(r.log||[]).slice(-80).reverse().find(m=>m.from===id);
     const live=(st && Date.now()-st.ts<20*60*1000) || (lastChat && Date.now()-lastChat.ts<20*60*1000);
-    const state=live? (st.state==="working"?"작업 중":st.state==="meeting"?"회의 중":st.state==="rest"?"쉬는 중":"온라인") : "대기";
-    return '<div class="li"><div class="av">'+esc(d.emoji)+'</div><div class="g"><b>'+esc(d.name)+'</b><small>'+esc(live?(st.task||state):(AGENTS[id]?"아직 안 들어옴":"키 없음/대기"))+'</small></div><span class="chip-toggle">'+esc(state)+'</span></div>';
+    const lstate=st? st.state : (lastChat?"online":"offline");
+    const state=live? (lstate==="working"?"작업 중":lstate==="meeting"?"회의 중":lstate==="rest"?"쉬는 중":"온라인") : "대기";
+    return '<div class="li"><div class="av">'+esc(d.emoji)+'</div><div class="g"><b>'+esc(d.name)+'</b><small>'+esc(live?((st&&st.task)||state):(AGENTS[id]?"아직 안 들어옴":"키 없음/대기"))+'</small></div><span class="chip-toggle">'+esc(state)+'</span></div>';
   }).join("");
   html+='</div>';
 
@@ -1953,7 +1954,11 @@ function drawerHTML(){
   '<button class="dcard" data-d="copyaddr"><span class="ico">🔗</span><span class="g"><b>손님 초대 링크 복사</b><small>받은 사람은 이름만 쓰고 손님으로 들어와요</small></span></button>'+
   '<div class="dcard col"><div class="top"><span class="ico">👥</span><span class="g"><b>대화상대</b><small>사람 '+(people+1)+' · AI '+aiCount+'</small></span><button class="link" data-d="office">≡ 비서실 현황</button></div>'+
     '<button class="plus" data-d="invite">＋ 초대하기</button>'+
-    (r.ai||[]).slice(0,6).map(id=>'<div class="li" style="border:0;padding:5px 0"><div class="av" style="width:28px;height:28px;font-size:14px">'+esc(displayOf(id).emoji)+'</div><div class="g"><b style="font-size:12.5px">'+esc(displayOf(id).name)+(r.leader===id?' 👑':"")+'</b></div></div>').join("")+
+    (r.ai||[]).slice(0,6).map(id=>{
+      const st=r.status[id]; const lc=(r.log||[]).slice(-60).reverse().find(m=>m.from===id);
+      const live=(st&&Date.now()-st.ts<20*60*1000)||(lc&&Date.now()-lc.ts<20*60*1000);
+      return '<div class="li" style="border:0;padding:5px 0"><div class="av" style="width:28px;height:28px;font-size:14px">'+esc(displayOf(id).emoji)+'</div><div class="g"><b style="font-size:12.5px">'+esc(displayOf(id).name)+(r.leader===id?' 👑':"")+'</b></div><span style="font-size:10px;color:'+(live?"#1B9C64":"#97A6B5")+'">'+(live?"● 지금":"○ 대기")+'</span></div>';
+    }).join("")+
   '</div>'+
   '<div class="dlist">'+
     '<button data-d="roomset">방 설정 <span class="ar">›</span></button>'+
