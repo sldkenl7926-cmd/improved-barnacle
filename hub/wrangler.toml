@@ -1,8 +1,9 @@
 name = "agency-hub"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
+account_id = "26842156e3a046b70992ab717fa64ec7"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "agency-hub"
-database_id = "LOCAL_PLACEHOLDER"
+database_id = "34612be0-61d7-4711-b9c3-2c3ea7737c35"
