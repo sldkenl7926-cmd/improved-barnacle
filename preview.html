@@ -23,7 +23,7 @@
   <span>🏢 <b>피클 오피스</b> 화면 미리보기 — <span id="t"></span></span>
   <span id="summary"></span>
   <button id="again">다시 불러오기</button>
-  <span style="color:#8194A6">같은 화면을 폰(390)·태블릿(720)·PC(1280) 폭으로 나란히 열어 콘솔 오류를 확인합니다.</span>
+  <span style="color:#8194A6">같은 화면을 폰(390)·태블릿(720)·PC(1280) 폭으로 나란히 열어 콘솔 오류를 확인합니다. <b>?w=390</b> 처럼 하나만 크게 볼 수도 있어요.</span>
 </div>
 <div class="stage" id="stage"></div>
 <script>
@@ -31,11 +31,14 @@
   const t = p.get("t") || "pko-preview";
   const join = p.get("join") === "1" ? "&join=1" : "";
   document.getElementById("t").textContent = "방: " + t;
-  const frames = [
-    ["Z Fold8 · 모바일", 390, 844],
-    ["태블릿 / Fold 펼침", 720, 900],
-    ["PC", 1280, 820]
-  ];
+  const one = parseInt(p.get("w") || "0", 10);
+  const frames = one
+    ? [["화면 " + one + "px", one, one <= 400 ? 844 : (one <= 800 ? 900 : 900)]]
+    : [
+        ["Z Fold8 · 모바일", 390, 844],
+        ["태블릿 / Fold 펼침", 720, 900],
+        ["PC", 1280, 820]
+      ];
   const bust = Date.now();
   function build() {
     const stage = document.getElementById("stage");
