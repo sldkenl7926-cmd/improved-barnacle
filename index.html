@@ -1854,7 +1854,9 @@ async function handlePhoto(file, caption){
   try{
     const saved = await putPhoto(blob, cap);
     const i = r.log.findIndex(x=>x.id===local.id);
-    if(i>=0) r.log[i] = {id:saved.id, ts:saved.ts, kind:"chat", from:meIs(), name:meName(), text:cap, to:saved.to||[], image:saved.image};
+    const echoed = r.log.findIndex(x=>x.id===saved.id);
+    if(echoed>=0){ if(i>=0) r.log.splice(i,1); }            // SSE가 먼저 도착한 경우
+    else if(i>=0) r.log[i] = {id:saved.id, ts:saved.ts, kind:"chat", from:meIs(), name:meName(), text:cap, to:saved.to||[], image:saved.image};
     seenIds.add(saved.id);
     renderLog(); renderRecent(); save();
     toast("사진 올렸어요 · 서버 보관 3시간");
