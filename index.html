@@ -19,7 +19,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);word-break:keep-all;overflow-wrap:break-word;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased;overflow:hidden}
 button{font-family:inherit;color:inherit;cursor:pointer}
 input,textarea{font-family:inherit;color:inherit}
 .hidden{display:none!important}
@@ -101,7 +101,7 @@ input,textarea{font-family:inherit;color:inherit}
 .msg .body{min-width:0;max-width:min(78%,620px)}
 .msg .who{font-size:11.5px;color:#33465A;margin:0 0 3px 2px;display:flex;gap:5px;align-items:center}
 .msg .who .tag{font-size:9.5px;background:rgba(255,255,255,.7);border-radius:5px;padding:1px 4px;color:#3E5366}
-.bub{background:var(--in);border-radius:6px 18px 18px 18px;padding:9px 13px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 2px rgba(20,40,60,.06)}
+.bub{background:var(--in);border-radius:6px 18px 18px 18px;padding:9px 13px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(20,40,60,.06)}
 .bub a{color:#1565c0}
 .bub img{display:block;max-width:min(240px,60vw);border-radius:10px;margin-top:6px;cursor:zoom-in}
 .meta{font-size:10px;color:#3F5265;margin:4px 0 0 2px;display:flex;gap:6px;align-items:center}
