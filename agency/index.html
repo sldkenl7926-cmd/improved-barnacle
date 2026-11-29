@@ -1,0 +1,477 @@
+<title>나의 AI 마케팅 회사</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one-screen phone app — sticky top bar, scrolling work feed, fixed bottom tab bar */
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --ink:#14232E; --muted:#5B6B77; --line:#DCE2E7;
+  --accent:#E8892B; --accent-ink:#FFFFFF; --deep:#1D4E5F; --deep-soft:#E3EEF1;
+  --ok:#2E7D4F; --warn:#B4541A;
+  --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F171D; --surface:#17232B; --ink:#E6EDF1; --muted:#93A3AE; --line:#293943;
+  --accent:#F09A45; --accent-ink:#1A1206; --deep:#7FC1D3; --deep-soft:#1C3440;
+  --ok:#6CC791; --warn:#F0A070; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F171D; --surface:#17232B; --ink:#E6EDF1; --muted:#93A3AE; --line:#293943;
+  --accent:#F09A45; --accent-ink:#1A1206; --deep:#7FC1D3; --deep-soft:#1C3440;
+  --ok:#6CC791; --warn:#F0A070; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:10px;padding-block:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--deep);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.02em;flex:none}
+.top h1{font-size:17px;margin:0;line-height:1.2;text-wrap:balance}
+.top small{display:block;color:var(--muted);font-size:12px}
+.top .back{border:0;background:none;font-size:22px;padding:0 6px 0 0;line-height:1}
+main{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+main .wrap{padding-block:16px;display:flex;flex-direction:column;gap:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs button{border:0;background:none;padding:10px 0 12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--deep);font-weight:600}
+.label{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:600;background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:var(--deep-soft);color:var(--deep)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:11px 12px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:var(--surface)}
+.notice{background:var(--deep-soft);color:var(--deep);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.notice.warn{color:var(--warn)}
+/* project list */
+.plist{display:flex;flex-direction:column;gap:10px}
+.pitem{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.pitem h3{margin:0 0 2px;font-size:15px}
+.pitem p{margin:0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.status{flex:none;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--deep-soft);color:var(--deep);white-space:nowrap}
+.status.run{background:var(--accent);color:var(--accent-ink)}
+.status.ex{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+/* feed */
+.msg{display:flex;gap:10px;align-items:flex-start}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.bubble{min-width:0;flex:1;background:var(--surface);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:11px 13px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bubble{background:var(--deep);color:var(--surface);border-color:var(--deep);border-radius:14px 4px 14px 14px}
+.who{font-size:12.5px;font-weight:600;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.who span{font-weight:400;color:var(--muted)}
+.msg.me .who span{color:inherit;opacity:.75}
+.body{overflow-wrap:anywhere}
+.body h4{font-size:14.5px;margin:10px 0 2px}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:20px}
+.body code{font-family:var(--f-mono);font-size:12.5px;background:var(--bg);padding:1px 4px;border-radius:4px}
+.body hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.tools{display:flex;gap:6px;margin-top:6px}
+.tools button{border:0;background:none;color:var(--muted);font-size:12px;padding:2px 4px}
+.typing{color:var(--muted);font-size:13px}
+.compose{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 20px rgba(10,30,40,.08)}
+/* team */
+.member{display:flex;gap:12px;align-items:flex-start}
+.member h3{margin:0;font-size:15px}
+.member p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.switch{flex:none;width:44px;height:26px;border-radius:999px;border:0;background:var(--line);position:relative}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);transition:left .15s}
+.switch[aria-checked="true"]{background:var(--ok)}
+.switch[aria-checked="true"]::after{left:21px}
+details summary{cursor:pointer;font-size:13px;color:var(--deep);margin-top:6px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap" id="topbar"></div></header>
+<main><div class="wrap" id="view"></div></main>
+<nav class="tabs" aria-label="메뉴"><div class="wrap">
+  <button data-tab="work" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>업무</button>
+  <button data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 15.2c2.6-.4 5 .9 5.6 3.8"/></svg>팀원</button>
+  <button data-tab="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5"/></svg>우리 브랜드</button>
+</div></nav>
+
+<script>
+(function(){
+"use strict";
+/* ---------- team ---------- */
+const TEAM = [
+ {id:"pm", name:"한실장", role:"총괄 디렉터", color:"#1D4E5F",
+  desc:"지시를 받아 업무를 나누고, 팀원 결과를 모아 최종 보고합니다.",
+  prompt:"당신은 마케팅 대행사의 총괄 디렉터입니다. 대표의 지시를 정확히 이해하고, 실행 가능한 계획과 결론을 냅니다."},
+ {id:"strategy", name:"윤기획", role:"전략기획", color:"#6B4FA3",
+  desc:"타겟, 경쟁사, 차별점, 핵심 메시지와 캠페인 방향을 잡습니다.",
+  prompt:"당신은 마케팅 전략기획자입니다. 타겟 고객의 구체적인 상황, 구매 이유, 경쟁 대비 차별점, 핵심 메시지 1문장, 캠페인 콘셉트를 정리합니다."},
+ {id:"copy", name:"서카피", role:"카피라이터", color:"#C2410C",
+  desc:"헤드라인, 광고 문구, 상세페이지 문구를 씁니다.",
+  prompt:"당신은 카피라이터입니다. 짧고 구체적이며 혜택이 분명한 한국어 카피를 씁니다. 헤드라인은 여러 안을 주고 각각 어떤 심리를 노리는지 한 줄로 설명합니다."},
+ {id:"content", name:"정PD", role:"숏폼 콘텐츠 PD", color:"#B42346",
+  desc:"쇼츠·릴스·틱톡 대본과 장면 구성을 만듭니다.",
+  prompt:"당신은 숏폼 영상 PD입니다. 첫 1~2초 훅, 장면별 화면/자막/내레이션, 길이(초), 마지막 행동 유도까지 표로 짜듯 구체적으로 씁니다."},
+ {id:"design", name:"민디자인", role:"디자인 디렉터", color:"#0E7C86",
+  desc:"썸네일·배너 콘셉트와 이미지 생성 프롬프트를 만듭니다.",
+  prompt:"당신은 디자인 디렉터입니다. 색, 구도, 글자 배치를 구체적으로 지시하고, 이미지 생성 AI에 넣을 영어 프롬프트를 함께 줍니다."},
+ {id:"sns", name:"오매니저", role:"SNS 운영", color:"#2E7D4F",
+  desc:"채널별 게시글, 해시태그, 업로드 일정을 짭니다.",
+  prompt:"당신은 SNS 운영 매니저입니다. 인스타그램, 유튜브, 네이버 블로그 등 채널 특성에 맞게 게시글을 따로 쓰고, 해시태그와 요일·시간대별 업로드 일정을 제안합니다."},
+ {id:"ads", name:"강퍼포", role:"퍼포먼스 마케터", color:"#8A5A00",
+  desc:"광고 타겟팅, 예산 배분, 성과 지표와 테스트 계획을 세웁니다.",
+  prompt:"당신은 퍼포먼스 마케터입니다. 광고 매체, 타겟 설정, 예산 배분 예시, A/B 테스트 항목, 봐야 할 지표(CTR, CPC, ROAS 등)와 목표치를 제시합니다. 숫자는 추정치임을 밝힙니다."}
+];
+const byId = Object.fromEntries(TEAM.map(m=>[m.id,m]));
+
+/* ---------- example (shown only when there are no projects) ---------- */
+const EXAMPLE = {id:"example", example:true, title:"신제품 텀블러 런칭 홍보", status:"done", createdAt:Date.now()-86400000,
+ brief:"다음 주에 출시하는 보온 텀블러 홍보 계획 세워줘. 20~30대 직장인 대상.",
+ messages:[
+  {who:"me", text:"다음 주에 출시하는 보온 텀블러 홍보 계획 세워줘. 20~30대 직장인 대상."},
+  {who:"pm", text:"**업무 배정**\n- 윤기획: 타겟과 핵심 메시지 정리\n- 서카피: 헤드라인 5안\n- 정PD: 15초 쇼츠 대본 1편\n- 오매니저: 첫 주 업로드 일정"},
+  {who:"copy", text:"#### 헤드라인 5안\n1. **오후 3시에도 아침 커피 온도** — 지속력 강조\n2. 회의실까지 따라오는 뜨거움 — 직장 상황 공감\n3. 하루 한 잔 값 아끼는 6시간 — 절약 심리\n4. 책상 위 가장 예쁜 습관 — 디자인 소구\n5. 퇴근길에도 얼음이 그대로 — 여름 확장"},
+  {who:"pm", text:"**최종 보고**\n핵심 메시지는 '오후 3시에도 아침 커피 온도'로 갑니다. 쇼츠 1편을 월요일 아침 8시에 먼저 올리고, 반응 좋은 카피로 광고를 돌리는 순서를 추천합니다.\n\n**대표님 결정 필요**\n- 출시 할인 여부\n- 광고 예산 규모"}
+ ]};
+
+/* ---------- state ---------- */
+let S = {tab:"work", open:null, projects:[], settings:{brand:{}, off:{}, extra:{}}, busy:false, loaded:false};
+let db=null, uid=null, sample=null, ctl=null;
+const LS="agency.v1";
+
+function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||"null"); if(v){S.projects=v.projects||[]; S.settings=Object.assign(S.settings,v.settings||{});}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({projects:S.projects,settings:S.settings}));}catch(e){}}
+function col(){return db.collection("data/users/"+uid);}
+async function saveProject(p){
+  lsSave();
+  if(db&&uid){try{await col().doc(p.id).set({kind:"project",title:p.title,brief:p.brief,status:p.status,createdAt:p.createdAt,messages:p.messages});}catch(e){console.warn(e)}}
+}
+async function deleteProject(p){
+  S.projects=S.projects.filter(x=>x.id!==p.id); lsSave();
+  if(db&&uid){try{await col().doc(p.id).delete();}catch(e){}}
+}
+async function saveSettings(){
+  lsSave();
+  if(db&&uid){try{await col().doc("settings").set({kind:"settings",brand:S.settings.brand,off:S.settings.off,extra:S.settings.extra});}catch(e){}}
+}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function inline(s){return s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");}
+function md(src){
+  const lines=esc(src).split("\n"); let out=[], list=null;
+  const close=()=>{if(list){out.push("</"+list+">");list=null;}};
+  for(const raw of lines){
+    const l=raw.trimEnd();
+    let m;
+    if(/^\s*(---|\*\*\*)\s*$/.test(l)){close();out.push("<hr>");continue;}
+    if((m=l.match(/^#{1,6}\s+(.*)/))){close();out.push("<h4>"+inline(m[1])+"</h4>");continue;}
+    if((m=l.match(/^\s*[-*•]\s+(.*)/))){if(list!=="ul"){close();out.push("<ul>");list="ul";}out.push("<li>"+inline(m[1])+"</li>");continue;}
+    if((m=l.match(/^\s*\d+[.)]\s+(.*)/))){if(list!=="ol"){close();out.push("<ol>");list="ol";}out.push("<li>"+inline(m[1])+"</li>");continue;}
+    if(l.trim()===""){close();continue;}
+    if(/^\|.*\|$/.test(l.trim())){ if(/^\|[\s:|-]+\|$/.test(l.trim()))continue; close(); out.push("<p>"+inline(l.trim().slice(1,-1).split("|").map(c=>c.trim()).join(" · "))+"</p>"); continue;}
+    close(); out.push("<p>"+inline(l)+"</p>");
+  }
+  close(); return out.join("");
+}
+function when(t){const d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"일";}
+function uidGen(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function activeTeam(){return TEAM.filter(m=>m.id!=="pm"&&!S.settings.off[m.id]);}
+function brandText(){
+  const b=S.settings.brand||{}; const parts=[];
+  if(b.name)parts.push("브랜드/회사: "+b.name);
+  if(b.product)parts.push("제품·서비스: "+b.product);
+  if(b.target)parts.push("주요 고객: "+b.target);
+  if(b.tone)parts.push("말투·톤: "+b.tone);
+  if(b.channels)parts.push("운영 채널: "+b.channels);
+  if(b.notes)parts.push("기타 참고: "+b.notes);
+  return parts.length?parts.join("\n"):"(브랜드 정보 미입력. 일반적인 가정으로 작업하고 가정한 내용을 밝힐 것)";
+}
+function persona(m){
+  const extra=S.settings.extra[m.id]?("\n대표가 정한 추가 업무 규칙: "+S.settings.extra[m.id]):"";
+  return m.prompt+extra+"\n\n항상 한국어로, 바로 쓸 수 있는 결과물 위주로 답합니다. 인사말·자기소개 없이 본론만. 마크다운(#### 제목, - 목록, **굵게**)만 사용하고 표는 쓰지 않습니다.";
+}
+function thread(p,max){
+  let s=p.messages.map(x=>{const n=x.who==="me"?"대표":(byId[x.who]?byId[x.who].name+"("+byId[x.who].role+")":x.who);return "["+n+"]\n"+x.text;}).join("\n\n");
+  if(s.length>max)s="…(앞부분 생략)\n"+s.slice(-max);
+  return s;
+}
+
+/* ---------- rendering ---------- */
+function setTop(html){$("#topbar").innerHTML=html;}
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
+  if(S.tab==="work") S.open?renderProject():renderWork();
+  else if(S.tab==="team") renderTeam();
+  else renderBrand();
+}
+function standardTop(sub){setTop('<div class="logo">AI</div><div class="grow"><h1>나의 AI 마케팅 회사</h1><small>'+esc(sub)+'</small></div>');}
+
+function renderWork(){
+  standardTop("직원 "+(activeTeam().length+1)+"명 근무 중");
+  const v=$("#view");
+  const list=S.projects.length?S.projects:[EXAMPLE];
+  v.innerHTML=`
+   <section class="card" style="display:flex;flex-direction:column;gap:10px">
+     <div class="label">새 업무 지시</div>
+     <textarea id="brief" rows="3" placeholder="예: 이번 주 인스타 릴스 3개 기획해줘. 신메뉴 딸기라떼 홍보용."></textarea>
+     <div class="chips" id="quick"></div>
+     <button class="btn" id="go">팀에게 지시하기</button>
+     ${sample===null&&S.loaded?'<div class="notice warn">이 화면에서는 AI 직원을 부를 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.</div>':''}
+   </section>
+   <div class="label">업무 목록</div>
+   <div class="plist" id="plist"></div>`;
+  const quick=["쇼츠 대본 3개","인스타 게시글 1주치","광고 문구 10개","신제품 런칭 계획"];
+  const q=$("#quick");
+  quick.forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>{$("#brief").value=t+" 만들어줘. ";$("#brief").focus();};q.appendChild(b);});
+  const pl=$("#plist");
+  list.slice().sort((a,b)=>b.createdAt-a.createdAt).forEach(p=>{
+    const b=document.createElement("button"); b.className="pitem";
+    const st=p.example?'<span class="status ex">예시</span>':p.status==="running"?'<span class="status run">진행 중</span>':'<span class="status">완료</span>';
+    b.innerHTML='<div class="grow"><h3></h3><p></p></div>'+st;
+    b.querySelector("h3").textContent=p.title; b.querySelector("p").textContent=when(p.createdAt)+" · "+p.brief;
+    b.onclick=()=>{S.open=p.id;render();window.scrollTo(0,0);};
+    pl.appendChild(b);
+  });
+  $("#go").onclick=startProject;
+}
+
+function findOpen(){return S.open==="example"?EXAMPLE:S.projects.find(p=>p.id===S.open);}
+function renderProject(){
+  const p=findOpen(); if(!p){S.open=null;return renderWork();}
+  setTop('<button class="back" id="back" aria-label="뒤로">‹</button><div class="grow"><h1></h1><small></small></div>'+(p.example?'':'<button class="btn ghost sm" id="del">삭제</button>'));
+  $("#topbar h1").textContent=p.title;
+  $("#topbar small").textContent=p.example?"예시 업무 · 실제 결과가 아니에요":(p.status==="running"?"팀이 작업 중…":"완료 · "+when(p.createdAt));
+  $("#back").onclick=()=>{S.open=null;render();};
+  if($("#del")) $("#del").onclick=()=>{
+    const b=$("#del"); if(b.dataset.sure){deleteProject(p);S.open=null;render();} else {b.dataset.sure="1";b.textContent="정말 삭제";}
+  };
+  const v=$("#view"); v.innerHTML='<div id="feed" style="display:flex;flex-direction:column;gap:14px"></div>';
+  const feed=$("#feed");
+  p.messages.forEach(m=>feed.appendChild(msgEl(m)));
+  if(!p.example){
+    const c=document.createElement("div"); c.className="compose";
+    c.innerHTML='<div class="chips" id="to"></div><div class="row"><textarea id="reply" class="grow" rows="2" placeholder="피드백이나 추가 지시를 쓰세요"></textarea></div><div class="row"><button class="btn sm" id="send">보내기</button><button class="btn ghost sm" id="stop" hidden>멈추기</button><span class="typing" id="typing"></span></div>';
+    v.appendChild(c);
+    const to=$("#to"); let target="pm";
+    [byId.pm,...activeTeam()].forEach(m=>{const b=document.createElement("button");b.className="chip";b.textContent=m.name;b.setAttribute("aria-pressed",m.id===target?"true":"false");b.onclick=()=>{target=m.id;to.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");};to.appendChild(b);});
+    $("#send").onclick=()=>followUp(p,target);
+    $("#stop").onclick=()=>{if(ctl)ctl.abort();};
+    syncBusy();
+  }
+}
+function msgEl(m){
+  const el=document.createElement("div");
+  if(m.who==="me"){
+    el.className="msg me";
+    el.innerHTML='<div class="bubble"><div class="who">대표 <span>나</span></div><div class="body"></div></div>';
+    el.querySelector(".body").textContent=m.text;
+    return el;
+  }
+  const t=byId[m.who]||{name:"시스템",role:"",color:"#777"};
+  el.className="msg";
+  el.innerHTML='<div class="av"></div><div class="bubble"><div class="who"></div><div class="body"></div><div class="tools"><button type="button">복사</button></div></div>';
+  el.querySelector(".av").style.background=t.color; el.querySelector(".av").textContent=t.name.slice(0,1);
+  const w=el.querySelector(".who"); w.textContent=t.name+" "; const sp=document.createElement("span"); sp.textContent=t.role; w.appendChild(sp);
+  el.querySelector(".body").innerHTML=m.text?md(m.text):'<span class="typing">작성 중…</span>';
+  const cb=el.querySelector(".tools button");
+  cb.onclick=()=>{navigator.clipboard.writeText(m.text||"").then(()=>{cb.textContent="복사됨";setTimeout(()=>cb.textContent="복사",1500);}).catch(()=>{const r=document.createRange();r.selectNodeContents(el.querySelector(".body"));const s=getSelection();s.removeAllRanges();s.addRange(r);cb.textContent="길게 눌러 복사";});};
+  el._body=el.querySelector(".body"); el._msg=m;
+  return el;
+}
+
+function renderTeam(){
+  standardTop("직원 관리");
+  const v=$("#view");
+  v.innerHTML='<div class="notice">끄면 그 직원은 업무 배정에서 빠져요. "추가 규칙"에 쓴 내용은 그 직원이 매번 지켜요.</div><div id="tl" style="display:flex;flex-direction:column;gap:10px"></div>';
+  const tl=$("#tl");
+  TEAM.forEach(m=>{
+    const c=document.createElement("div"); c.className="card";
+    c.innerHTML='<div class="member"><div class="av"></div><div class="grow"><h3></h3><p></p></div>'+(m.id==="pm"?'':'<button class="switch" role="switch"></button>')+'</div><details><summary>추가 규칙</summary><div class="field" style="margin-top:8px"><textarea rows="2"></textarea><button class="btn ghost sm" style="align-self:flex-start">저장</button></div></details>';
+    c.querySelector(".av").style.background=m.color; c.querySelector(".av").textContent=m.name.slice(0,1);
+    c.querySelector("h3").textContent=m.name+" · "+m.role; c.querySelector("p").textContent=m.desc;
+    const sw=c.querySelector(".switch");
+    if(sw){sw.id="sw-"+m.id;sw.setAttribute("aria-label",m.name+" 근무");sw.setAttribute("aria-checked",S.settings.off[m.id]?"false":"true");
+      sw.onclick=()=>{S.settings.off[m.id]=!S.settings.off[m.id];sw.setAttribute("aria-checked",S.settings.off[m.id]?"false":"true");saveSettings();};}
+    const ta=c.querySelector("textarea"); ta.id="ex-"+m.id; ta.value=S.settings.extra[m.id]||""; ta.placeholder="예: 반말 금지, 이모지 쓰지 말 것";
+    const sb=c.querySelector(".field button"); sb.onclick=()=>{S.settings.extra[m.id]=ta.value.trim();saveSettings();sb.textContent="저장됨";setTimeout(()=>sb.textContent="저장",1500);};
+    tl.appendChild(c);
+  });
+}
+
+function renderBrand(){
+  standardTop("직원들이 참고하는 회사 정보");
+  const b=S.settings.brand||{};
+  const F=[["name","브랜드·회사 이름","예: 동물 비밀노트"],["product","제품·서비스","예: 동물 습성을 알려주는 유튜브 쇼츠 채널"],["target","주요 고객","예: 동물 좋아하는 10~30대"],["tone","말투·톤","예: 친근하고 호기심을 자극하는 말투"],["channels","운영 채널","예: 유튜브 쇼츠, 인스타 릴스"],["notes","기타 참고","예: 경쟁 채널, 금지어, 월 광고 예산"]];
+  const v=$("#view");
+  v.innerHTML='<div class="notice">여기 적어 두면 모든 직원이 업무할 때마다 참고해요. 한 번만 채워 두세요.</div><form class="card" id="bf" style="display:flex;flex-direction:column;gap:12px"></form>';
+  const f=$("#bf");
+  F.forEach(([k,l,ph])=>{const d=document.createElement("div");d.className="field";d.innerHTML='<label></label><textarea rows="2"></textarea>';d.querySelector("label").textContent=l;d.querySelector("label").htmlFor="b-"+k;const t=d.querySelector("textarea");t.id="b-"+k;t.placeholder=ph;t.value=b[k]||"";f.appendChild(d);});
+  const btn=document.createElement("button");btn.className="btn";btn.type="submit";btn.textContent="저장";f.appendChild(btn);
+  f.onsubmit=e=>{e.preventDefault();F.forEach(([k])=>{S.settings.brand[k]=$("#b-"+k).value.trim();});saveSettings();btn.textContent="저장됨";setTimeout(()=>btn.textContent="저장",1500);};
+}
+
+/* ---------- AI work ---------- */
+function syncBusy(){
+  const s=$("#send"),st=$("#stop"); if(s){s.disabled=S.busy;} if(st){st.hidden=!S.busy;}
+  const g=$("#go"); if(g) g.disabled=S.busy;
+}
+function errText(e){
+  const c=e&&e.code;
+  if(c==="cancelled")return "(대표님이 멈췄어요)";
+  if(c==="not_granted")return "(AI 사용이 허용되지 않았어요. 화면 위 권한 안내에서 허용해 주세요.)";
+  if(c==="rate_limited")return "(요청이 많아 잠시 쉬어야 해요. 1~2분 뒤 다시 보내 주세요.)";
+  return "(작업 중 문제가 생겼어요: "+(e&&e.message?e.message:"알 수 없는 오류")+")";
+}
+function liveBubble(p,who){
+  const m={who,text:""}; p.messages.push(m);
+  let el=null;
+  if(S.open===p.id){const f=$("#feed"); if(f){el=msgEl(m);f.appendChild(el);el.scrollIntoView({block:"end",behavior:"smooth"});}}
+  return {m, update(t){m.text=t; if(el&&el.isConnected){el._body.innerHTML=md(t);} else if(S.open===p.id){const f=$("#feed");}}};
+}
+async function ask(p,who,prompt){
+  const lb=liveBubble(p,who); if(S.open===p.id) render();
+  const node=()=>{const els=document.querySelectorAll("#feed .msg");return els[els.length-1];};
+  ctl=new AbortController();
+  try{
+    const r=await sample(prompt,{cache:false,signal:ctl.signal,onText:({text})=>{lb.m.text=text;const n=node();if(n&&n._msg===lb.m){n._body.innerHTML=md(text);}}});
+    lb.m.text=r.text+(r.truncated?"\n\n(분량이 길어 여기서 끊겼어요. \"이어서 써줘\"라고 보내 주세요.)":"");
+  }catch(e){ lb.m.text=(lb.m.text?lb.m.text+"\n\n":"")+errText(e); if(e&&e.code==="cancelled"){throw e;} }
+  if(S.open===p.id) render();
+  await saveProject(p);
+  return lb.m.text;
+}
+
+async function startProject(){
+  const brief=($("#brief").value||"").trim();
+  if(!brief){$("#brief").focus();return;}
+  if(!sample){return;}
+  if(S.busy)return;
+  const p={id:uidGen(),title:brief.slice(0,24)+(brief.length>24?"…":""),brief,status:"running",createdAt:Date.now(),messages:[{who:"me",text:brief}]};
+  S.projects.push(p); S.open=p.id; S.busy=true; await saveProject(p); render();
+  try{
+    const team=activeTeam();
+    const roster=team.map(m=>"- "+m.id+": "+m.name+" ("+m.role+") — "+m.desc).join("\n");
+    // 1) PM plans
+    const lb=liveBubble(p,"pm"); lb.m.text="업무를 나누고 있어요…"; render();
+    let plan;
+    ctl=new AbortController();
+    try{
+      plan=await sample.json(persona(byId.pm)+`
+
+[회사 정보]
+${brandText()}
+
+[대표의 지시]
+${brief}
+
+[팀원 목록]
+${roster}
+
+할 일: 이 지시를 끝내는 데 필요한 팀원만 1~4명 골라 각자 구체적인 업무를 배정하세요. 필요 없는 팀원은 넣지 마세요. 순서는 앞 사람 결과를 뒷사람이 참고할 수 있게 정하세요.
+JSON 객체 하나만 답하세요: {"title": "업무 제목(15자 이내)", "summary": "대표에게 한두 문장으로 계획 설명", "assignments": [{"id": "팀원 id", "task": "구체적 업무 지시"}]}`,{signal:ctl.signal,modelTier:"default",cache:false});
+    }catch(e){ lb.m.text=errText(e); throw e; }
+    const asg=(plan&&Array.isArray(plan.assignments)?plan.assignments:[]).filter(a=>byId[a.id]&&a.id!=="pm"&&!S.settings.off[a.id]).slice(0,5);
+    if(plan&&plan.title) p.title=String(plan.title).slice(0,30);
+    lb.m.text=(plan&&plan.summary?String(plan.summary)+"\n\n":"")+"**업무 배정**\n"+(asg.length?asg.map(a=>"- "+byId[a.id].name+": "+a.task).join("\n"):"- 제가 직접 처리하겠습니다.");
+    render(); await saveProject(p);
+    // 2) members work in order
+    for(const a of asg){
+      const m=byId[a.id];
+      await ask(p,m.id,persona(m)+`
+
+[회사 정보]
+${brandText()}
+
+[대표의 원래 지시]
+${brief}
+
+[지금까지 팀 대화]
+${thread(p,14000)}
+
+[실장이 당신에게 배정한 업무]
+${a.task}
+
+앞 팀원 결과가 있으면 그걸 이어받아 일관되게 작업하세요. 당신 업무 결과물만 쓰세요.`);
+    }
+    // 3) PM final report
+    await ask(p,"pm",persona(byId.pm)+`
+
+[회사 정보]
+${brandText()}
+
+[대표의 지시]
+${brief}
+
+[팀 작업 내용]
+${thread(p,24000)}
+
+할 일: 팀 결과를 검토해 대표에게 최종 보고하세요. 형식:
+**최종 보고** (핵심 결론 2~3문장)
+**바로 실행할 것** (순서대로 목록)
+**대표님 결정 필요** (있으면 목록, 없으면 생략)
+팀원 결과를 그대로 반복하지 말고, 서로 맞지 않는 부분이 있으면 바로잡아 주세요.`);
+  }catch(e){ /* stopped or failed; messages already show it */ }
+  p.status="done"; S.busy=false; await saveProject(p); render();
+}
+
+async function followUp(p,target){
+  const box=$("#reply"); const t=(box.value||"").trim(); if(!t||S.busy||!sample)return;
+  p.messages.push({who:"me",text:(target!=="pm"?"@"+byId[target].name+" ":"")+t});
+  box.value=""; S.busy=true; p.status="running"; await saveProject(p); render();
+  const m=byId[target];
+  try{
+    await ask(p,target,persona(m)+`
+
+[회사 정보]
+${brandText()}
+
+[이 업무의 지금까지 대화]
+${thread(p,30000)}
+
+대표가 방금 당신에게 위 마지막 메시지를 보냈습니다. 그 요청에 맞춰 답하세요. 수정 요청이면 고친 결과물 전체를 다시 주세요.`);
+  }catch(e){}
+  S.busy=false; p.status="done"; await saveProject(p); render();
+}
+
+/* ---------- boot ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;if(b.dataset.tab!=="work")S.open=null;render();window.scrollTo(0,0);});
+lsLoad(); render();
+
+(async()=>{
+  const c=window.claude;
+  if(!c||!c.use){S.loaded=true;sample=null;render();return;}
+  const [smp,d,u]=await Promise.all([c.use("sample"),c.use("db"),c.use("user")]);
+  sample=smp; S.loaded=true;
+  if(d&&u){
+    try{
+      uid=await u.id();
+      if(uid){
+        db=d;
+        const snap=await Promise.race([col().get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
+        const projects=[]; let settings=null;
+        snap.docs.forEach(s=>{const x=s.data();if(!x)return; if(x.kind==="settings")settings=x; else if(x.kind==="project")projects.push(Object.assign({id:s.id},x));});
+        // merge: anything only in this browser gets uploaded
+        const ids=new Set(projects.map(p=>p.id));
+        for(const lp of S.projects){ if(!ids.has(lp.id)){projects.push(lp); saveProject(lp);} }
+        S.projects=projects.map(p=>p.status==="running"&&!S.busy?Object.assign(p,{status:"done"}):p);
+        if(settings){S.settings={brand:settings.brand||{},off:settings.off||{},extra:settings.extra||{}};}
+        else if(Object.keys(S.settings.brand||{}).length) saveSettings();
+        lsSave();
+      }
+    }catch(e){console.warn("db",e); db=null;}
+  }
+  if(!S.busy) render(); else syncBusy();
+})();
+})();
+</script>
