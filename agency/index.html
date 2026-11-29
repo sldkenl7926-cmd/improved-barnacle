@@ -98,13 +98,30 @@ textarea{resize:vertical}
 .acct .kv{display:flex;gap:8px;align-items:center;font-size:14px}
 .acct .kv b{width:58px;flex:none;font-weight:500;color:var(--muted);font-size:12.5px}
 .acct .kv span{flex:1;min-width:0;overflow-wrap:anywhere;font-family:var(--f-mono);font-size:13.5px}
+.sys{align-self:center;text-align:center;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;max-width:100%}
+.mention{color:var(--deep);font-weight:600}
+.msg.me .mention{color:inherit;text-decoration:underline}
+.ritem{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ritem h3{margin:0;font-size:15px}
+.ritem p{margin:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stackav{display:flex;flex:none}
+.stackav .av{width:30px;height:30px;font-size:11px;border:2px solid var(--surface);margin-left:-10px}
+.stackav .av:first-child{margin-left:0}
+.brain{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--deep-soft);color:var(--deep);border:0}
+.brain[aria-pressed="false"]{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.check{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.check:last-child{border-bottom:0}
+.check input{width:18px;height:18px;accent-color:var(--deep)}
+.handoff.done{background:var(--surface);border-color:var(--line)}
+#to{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#to .chip{flex:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
 <header class="top"><div class="wrap" id="topbar"></div></header>
 <main><div class="wrap" id="view"></div></main>
 <nav class="tabs" aria-label="메뉴"><div class="wrap">
-  <button data-tab="work" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>업무</button>
+  <button data-tab="work" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>대화방</button>
   <button data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 15.2c2.6-.4 5 .9 5.6 3.8"/></svg>직원</button>
   <button data-tab="acct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>계정</button>
   <button data-tab="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5"/></svg>브랜드</button>
@@ -117,7 +134,7 @@ textarea{resize:vertical}
 const ENGINE_COLORS={"Claude":"#C46A1C","피클":"#4F8A2B","키링":"#C2407A","부이":"#2F6FB5","큐이":"#7A4FB0","하크":"#9A2F2F"};
 const engineColor=e=>ENGINE_COLORS[e]||"#5B6B77";
 const isAuto=s=>s.engine==="Claude";
-const LEADER={id:"pm",name:"한팀장",role:"팀장",engine:"Claude",color:"#1D4E5F",
+const LEADER={id:"pm",name:"한팀장",role:"팀장",engine:"Claude",color:"#1D4E5F",on:true,
   prompt:"당신은 마케팅 회사의 팀장입니다. 대표의 지시를 정확히 이해하고, 팀원에게 일을 나누고, 결과를 검토해 결론을 냅니다."};
 const DEF_CLAUDE=[
  ["strategy","윤기획","전략기획","타겟 고객의 구체적인 상황, 구매 이유, 경쟁 대비 차별점, 핵심 메시지 1문장, 캠페인 콘셉트를 정리합니다."],
@@ -135,31 +152,20 @@ function defaultStaff(){
   return list;
 }
 
-/* ---------- example (shown only when there are no projects) ---------- */
-const EXAMPLE={id:"example",example:true,title:"신제품 텀블러 런칭 홍보",status:"done",createdAt:Date.now()-86400000,
- brief:"다음 주에 출시하는 보온 텀블러 홍보 계획 세워줘. 20~30대 직장인 대상.",queue:[],
- messages:[
-  {who:"me",text:"다음 주에 출시하는 보온 텀블러 홍보 계획 세워줘. 20~30대 직장인 대상."},
-  {who:"pm",name:"한팀장",sub:"팀장",color:"#1D4E5F",text:"**업무 배정**\n- 윤기획: 타겟과 핵심 메시지 정리\n- 서카피: 헤드라인 5안\n- 피클1: 15초 쇼츠 대본 1편 (지시서 전달)"},
-  {who:"copy",name:"서카피",sub:"Claude · 카피라이터",color:"#C46A1C",text:"#### 헤드라인 5안\n1. **오후 3시에도 아침 커피 온도** — 지속력 강조\n2. 회의실까지 따라오는 뜨거움 — 직장 상황 공감\n3. 하루 한 잔 값 아끼는 6시간 — 절약 심리\n4. 책상 위 가장 예쁜 습관 — 디자인 소구\n5. 퇴근길에도 얼음이 그대로 — 여름 확장"},
-  {who:"pickle1",name:"피클1",sub:"피클 · 쇼츠 대본",color:"#4F8A2B",text:"(대표님이 피클에서 받아 붙여넣은 결과가 여기에 들어가요)"},
-  {who:"pm",name:"한팀장",sub:"팀장",color:"#1D4E5F",text:"**최종 보고**\n핵심 메시지는 '오후 3시에도 아침 커피 온도'로 갑니다.\n\n**대표님 결정 필요**\n- 출시 할인 여부\n- 광고 예산 규모"}
- ]};
-
 /* ---------- state ---------- */
-let S={tab:"work",open:null,edit:null,acctEdit:null,projects:[],accounts:[],
+let S={tab:"work",open:null,roomEdit:null,edit:null,acctEdit:null,rooms:[],accounts:[],
   settings:{brand:{},staff:null,leaderRule:""},busy:false,loaded:false};
 let db=null,uid=null,sample=null,ctl=null;
-const LS="agency.v1";
-function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v){S.projects=v.projects||[];if(v.settings){S.settings.brand=v.settings.brand||{};S.settings.staff=v.settings.staff||null;S.settings.leaderRule=v.settings.leaderRule||"";}}}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({projects:S.projects,settings:S.settings}));}catch(e){}}
+const LS="agency.v2";
+function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v){S.rooms=v.rooms||[];if(v.settings){S.settings.brand=v.settings.brand||{};S.settings.staff=v.settings.staff||null;S.settings.leaderRule=v.settings.leaderRule||"";}}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({rooms:S.rooms,settings:S.settings}));}catch(e){}}
 function staff(){if(!Array.isArray(S.settings.staff))S.settings.staff=defaultStaff();return S.settings.staff;}
 function col(){return db.collection("data/users/"+uid);}
-async function saveProject(p){
-  if(p.example)return; lsSave();
-  if(db&&uid){try{await col().doc(p.id).set({kind:"project",title:p.title,brief:p.brief,status:p.status,createdAt:p.createdAt,messages:p.messages,queue:p.queue||[],needFinal:!!p.needFinal});}catch(e){console.warn(e)}}
+async function saveRoom(r){
+  r.updatedAt=Date.now();lsSave();
+  if(db&&uid){try{await col().doc(r.id).set({kind:"room",title:r.title,members:r.members,brain:!!r.brain,messages:r.messages,createdAt:r.createdAt,updatedAt:r.updatedAt,awaitWrap:!!r.awaitWrap});}catch(e){console.warn(e)}}
 }
-async function deleteProject(p){S.projects=S.projects.filter(x=>x.id!==p.id);lsSave();if(db&&uid){try{await col().doc(p.id).delete();}catch(e){}}}
+async function deleteRoom(r){S.rooms=S.rooms.filter(x=>x.id!==r.id);lsSave();if(db&&uid){try{await col().doc(r.id).delete();}catch(e){}}}
 async function saveSettings(){lsSave();if(db&&uid){try{await col().doc("settings").set({kind:"settings",brand:S.settings.brand,staff:staff(),leaderRule:S.settings.leaderRule||""});}catch(e){}}}
 async function saveAccount(a){if(!(db&&uid))return false;try{await col().doc(a.id).set({kind:"account",site:a.site,login:a.login,password:a.password,memo:a.memo,createdAt:a.createdAt});return true;}catch(e){return false;}}
 async function deleteAccount(a){S.accounts=S.accounts.filter(x=>x.id!==a.id);if(db&&uid){try{await col().doc(a.id).delete();}catch(e){}}}
@@ -167,7 +173,7 @@ async function deleteAccount(a){S.accounts=S.accounts.filter(x=>x.id!==a.id);if(
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function inline(s){return s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");}
+function inline(s){return s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/@([0-9A-Za-z가-힣_]+)/g,'<span class="mention">@$1</span>');}
 function md(src){
   const lines=esc(src).split("\n");let out=[],list=null;
   const close=()=>{if(list){out.push("</"+list+">");list=null;}};
@@ -181,7 +187,7 @@ function md(src){
     close();out.push("<p>"+inline(l)+"</p>");}
   close();return out.join("");
 }
-function when(t){const d=new Date(t);return(d.getMonth()+1)+"월 "+d.getDate()+"일";}
+function when(t){const d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return(d.getHours()<12?"오전 ":"오후 ")+((d.getHours()%12)||12)+":"+String(d.getMinutes()).padStart(2,"0");return(d.getMonth()+1)+"월 "+d.getDate()+"일";}
 function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function member(id){return id==="pm"?LEADER:staff().find(s=>s.id===id);}
 function working(){return staff().filter(s=>s.on);}
@@ -198,8 +204,8 @@ function persona(m){
     :"당신은 마케팅 회사의 "+(m.role&&m.role!=="미정"?m.role:"팀원")+" "+m.name+"입니다."+(m.prompt?"\n업무 방식: "+m.prompt:"");
   return base+"\n\n항상 한국어로, 바로 쓸 수 있는 결과물 위주로 답합니다. 인사말·자기소개 없이 본론만. 마크다운(#### 제목, - 목록, **굵게**)만 사용하고 표는 쓰지 않습니다.";
 }
-function thread(p,max){
-  let s=p.messages.map(x=>"["+(x.who==="me"?"대표":(x.name||x.who))+"]\n"+x.text).join("\n\n");
+function thread(r,max){
+  let s=r.messages.filter(x=>x.who!=="sys"&&x.kind!=="handoff").map(x=>"["+(x.who==="me"?"대표":(x.name||x.who))+"]\n"+x.text).join("\n\n");
   if(s.length>max)s="…(앞부분 생략)\n"+s.slice(-max);return s;
 }
 function copyText(text,btn,fallbackEl){
@@ -207,103 +213,17 @@ function copyText(text,btn,fallbackEl){
   const fb=()=>{if(fallbackEl){const r=document.createRange();r.selectNodeContents(fallbackEl);const s=getSelection();s.removeAllRanges();s.addRange(r);}btn.textContent="선택됨, 길게 눌러 복사";};
   try{navigator.clipboard.writeText(text).then(done).catch(fb);}catch(e){fb();}
 }
-
-/* ---------- rendering ---------- */
-function setTop(html){$("#topbar").innerHTML=html;}
-function standardTop(sub){setTop('<div class="logo">AI</div><div class="grow"><h1>나의 AI 마케팅 회사</h1><small></small></div>');$("#topbar small").textContent=sub;}
-function render(){
-  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
-  if(S.tab==="work")S.open?renderProject():renderWork();
-  else if(S.tab==="team")S.edit?renderEdit():renderTeam();
-  else if(S.tab==="acct")renderAccounts();
-  else renderBrand();
+function roomMembers(r){return r.members.map(member).filter(Boolean);}
+/* find @mentions of room members; longest name wins at each @ */
+function mentions(text,r){
+  const ms=roomMembers(r).slice().sort((a,b)=>b.name.length-a.name.length);const out=[];
+  for(let i=text.indexOf("@");i>=0;i=text.indexOf("@",i+1)){
+    const rest=text.slice(i+1);const hit=ms.find(m=>rest.startsWith(m.name));
+    if(hit&&!out.includes(hit.id))out.push(hit.id);
+  }
+  return out;
 }
-
-function renderWork(){
-  standardTop("대표 1명 · 팀장 1명 · 직원 "+working().length+"명 근무 중");
-  const v=$("#view");
-  const list=S.projects.length?S.projects:[EXAMPLE];
-  v.innerHTML=`
-   <section class="card stack">
-     <div class="label">대표 지시</div>
-     <textarea id="brief" rows="3" placeholder="예: 이번 주 인스타 릴스 3개 기획해줘. 신메뉴 딸기라떼 홍보용."></textarea>
-     <div class="chips" id="quick"></div>
-     <button class="btn" id="go">팀장에게 지시하기</button>
-     ${sample===null&&S.loaded?'<div class="notice warn">이 화면에서는 AI 팀장을 부를 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.</div>':''}
-   </section>
-   <div class="label">업무 목록</div>
-   <div class="stack" id="plist"></div>`;
-  ["쇼츠 대본 3개","인스타 게시글 1주치","광고 문구 10개","신제품 런칭 계획"].forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>{$("#brief").value=t+" 만들어줘. ";$("#brief").focus();};$("#quick").appendChild(b);});
-  list.slice().sort((a,b)=>b.createdAt-a.createdAt).forEach(p=>{
-    const b=document.createElement("button");b.className="pitem";
-    const waiting=p.queue&&p.queue.length&&!isAutoId(p.queue[0].id);
-    const st=p.example?'<span class="status ex">예시</span>':waiting?'<span class="status run">결과 대기</span>':p.status==="running"?'<span class="status run">진행 중</span>':'<span class="status">완료</span>';
-    b.innerHTML='<div class="grow"><h3></h3><p></p></div>'+st;
-    b.querySelector("h3").textContent=p.title;b.querySelector("p").textContent=when(p.createdAt)+" · "+p.brief;
-    b.onclick=()=>{S.open=p.id;render();window.scrollTo(0,0);};
-    $("#plist").appendChild(b);
-  });
-  $("#go").onclick=startProject;syncBusy();
-}
-function isAutoId(id){const m=member(id);return !m||isAuto(m);}
-
-function findOpen(){return S.open==="example"?EXAMPLE:S.projects.find(p=>p.id===S.open);}
-function renderProject(){
-  const p=findOpen();if(!p){S.open=null;return renderWork();}
-  setTop('<button class="back" id="back" aria-label="뒤로">‹</button><div class="grow"><h1></h1><small></small></div>'+(p.example?'':'<button class="btn line sm" id="del">삭제</button>'));
-  $("#topbar h1").textContent=p.title;
-  $("#topbar small").textContent=p.example?"예시 업무 · 실제 결과가 아니에요":(p.status==="running"?"팀이 작업 중…":"완료 · "+when(p.createdAt));
-  $("#back").onclick=()=>{S.open=null;render();};
-  if($("#del"))$("#del").onclick=()=>{const b=$("#del");if(b.dataset.sure){deleteProject(p);S.open=null;render();}else{b.dataset.sure="1";b.textContent="정말 삭제";}};
-  const v=$("#view");v.innerHTML='<div id="feed" class="stack" style="gap:14px"></div>';
-  p.messages.forEach(m=>$("#feed").appendChild(msgEl(m)));
-  if(p.example)return;
-  const head=p.queue&&p.queue[0];
-  if(head&&!isAutoId(head.id)&&!S.busy){v.appendChild(handoffEl(p,head));return;}
-  const c=document.createElement("div");c.className="compose";
-  c.innerHTML='<div class="chips" id="to"></div><textarea id="reply" rows="2" placeholder="피드백이나 추가 지시를 쓰세요"></textarea><div class="row"><button class="btn sm" id="send">보내기</button><button class="btn ghost sm" id="stop" hidden>멈추기</button></div>';
-  v.appendChild(c);
-  let target="pm";
-  [LEADER,...working()].forEach(m=>{const b=document.createElement("button");b.className="chip";b.textContent=m.name;b.setAttribute("aria-pressed",m.id===target?"true":"false");b.onclick=()=>{target=m.id;$("#to").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");};$("#to").appendChild(b);});
-  $("#send").onclick=()=>followUp(p,target);
-  $("#stop").onclick=()=>{if(ctl)ctl.abort();};
-  syncBusy();
-}
-function msgEl(m){
-  const el=document.createElement("div");
-  if(m.who==="me"){el.className="msg me";el.innerHTML='<div class="bubble"><div class="who">대표</div><div class="body"></div></div>';el.querySelector(".body").textContent=m.text;return el;}
-  el.className="msg";
-  el.innerHTML='<div class="av"></div><div class="bubble"><div class="who"></div><div class="body"></div><div class="tools"><button type="button">복사</button></div></div>';
-  const av=el.querySelector(".av");av.style.background=m.color||"#5B6B77";av.textContent=(m.name||"?").slice(0,1);
-  const w=el.querySelector(".who");w.textContent=(m.name||"")+" ";const sp=document.createElement("span");sp.textContent=m.sub||"";w.appendChild(sp);
-  el.querySelector(".body").innerHTML=m.text?md(m.text):'<span class="typing">작성 중…</span>';
-  const cb=el.querySelector(".tools button");cb.onclick=()=>copyText(m.text||"",cb,el.querySelector(".body"));
-  el._body=el.querySelector(".body");el._msg=m;return el;
-}
-function brief4External(p,item){
-  const m=member(item.id);
-  return "[업무 지시서]\n받는 사람: "+m.name+" ("+(m.role||"미정")+")\n보낸 사람: 한팀장\n\n[회사 정보]\n"+brandText()+
-    "\n\n[대표의 원래 지시]\n"+p.brief+"\n\n[지금까지 팀 작업]\n"+thread(p,6000)+
-    "\n\n[당신의 업무]\n"+item.task+(m.prompt?"\n\n[업무 방식]\n"+m.prompt:"")+"\n\n결과물만 한국어로 작성해 주세요.";
-}
-function handoffEl(p,item){
-  const m=member(item.id),text=brief4External(p,item);
-  const d=document.createElement("section");d.className="handoff";
-  d.innerHTML='<div class="row"><span class="tag"></span><h3 class="grow"></h3></div><p style="margin:0;font-size:13.5px">아래 지시서를 복사해서 <b></b> 앱에 붙여넣고, 받은 결과를 아래 칸에 붙여넣어 주세요.</p><pre></pre><button class="btn ghost sm" style="align-self:flex-start" id="cpy">지시서 복사</button><div class="field"><label for="paste"></label><textarea id="paste" rows="5" placeholder="결과를 여기에 붙여넣기"></textarea></div><div class="row"><button class="btn sm" id="done">결과 제출</button><button class="btn line sm" id="skip">이 업무 건너뛰기</button></div>';
-  d.querySelector(".tag").textContent=m.engine;d.querySelector(".tag").style.background=engineColor(m.engine);
-  d.querySelector("h3").textContent=m.name+"에게 넘길 업무";
-  d.querySelector("b").textContent=m.engine;
-  d.querySelector("pre").textContent=text;
-  d.querySelector("label").textContent=m.name+" 결과";
-  d.querySelector("#cpy").onclick=e=>copyText(text,e.currentTarget,d.querySelector("pre"));
-  d.querySelector("#done").onclick=async()=>{
-    const t=d.querySelector("#paste").value.trim();if(!t){d.querySelector("#paste").focus();return;}
-    p.messages.push({who:m.id,name:m.name,sub:subOf(m),color:colorOf(m),text:t});p.queue.shift();await saveProject(p);runQueue(p);
-  };
-  d.querySelector("#skip").onclick=async()=>{p.messages.push({who:"me",text:"("+m.name+" 업무는 건너뜀)"});p.queue.shift();await saveProject(p);runQueue(p);};
-  return d;
-}
-
+function avEl(m,size){const a=document.createElement("div");a.className="av";a.style.background=colorOf(m);a.textContent=m.name.slice(0,1);if(size){a.style.width=a.style.height=size+"px";}return a;}
 function renderTeam(){
   standardTop("직원 "+staff().length+"명 · 근무 중 "+working().length+"명");
   const v=$("#view");
@@ -418,135 +338,227 @@ function renderBrand(){
   $("#bf").onsubmit=e=>{e.preventDefault();F.forEach(([k])=>{S.settings.brand[k]=$("#b-"+k).value.trim();});saveSettings();btn.textContent="저장됨";setTimeout(()=>btn.textContent="저장",1500);};
 }
 
-/* ---------- AI work ---------- */
-function syncBusy(){const s=$("#send"),st=$("#stop"),g=$("#go");if(s)s.disabled=S.busy;if(st)st.hidden=!S.busy;if(g)g.disabled=S.busy;}
+/* ---------- rendering: shell ---------- */
+function setTop(html){$("#topbar").innerHTML=html;}
+function standardTop(sub){setTop('<div class="logo">AI</div><div class="grow"><h1>나의 AI 마케팅 회사</h1><small></small></div>');$("#topbar small").textContent=sub;}
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
+  if(S.tab==="work"){if(S.roomEdit)renderRoomEdit();else if(S.open)renderRoom();else renderRooms();}
+  else if(S.tab==="team")S.edit?renderEdit():renderTeam();
+  else if(S.tab==="acct")renderAccounts();
+  else renderBrand();
+}
+
+/* ---------- room list ---------- */
+function renderRooms(){
+  standardTop("대화방 "+S.rooms.length+"개 · 직원 "+(working().length+1)+"명");
+  const v=$("#view");
+  v.innerHTML='<button class="btn" id="newroom">새 방 만들기</button>'+(sample===null&&S.loaded?'<div class="notice warn">이 화면에서는 AI 직원을 부를 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.</div>':'')+'<div class="stack" id="rl"></div>';
+  $("#newroom").onclick=()=>{S.roomEdit="new";render();window.scrollTo(0,0);};
+  S.rooms.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(r=>{
+    const b=document.createElement("button");b.className="ritem";
+    const st=document.createElement("div");st.className="stackav";roomMembers(r).slice(0,3).forEach(m=>st.appendChild(avEl(m)));
+    b.appendChild(st);
+    const t=document.createElement("div");t.className="grow";t.innerHTML="<h3></h3><p></p>";
+    t.querySelector("h3").textContent=r.title+"  ·  "+r.members.length+"명";
+    const last=[...r.messages].reverse().find(x=>x.who!=="sys");
+    t.querySelector("p").textContent=last?((last.who==="me"?"대표":last.name)+": "+(last.kind==="handoff"?"전달 대기 중":last.text.replace(/\s+/g," "))):"아직 대화가 없어요";
+    b.appendChild(t);
+    const w=r.messages.some(x=>x.kind==="handoff"&&x.state==="wait");
+    if(w){const s=document.createElement("span");s.className="status run";s.textContent="전달 대기";b.appendChild(s);}
+    b.onclick=()=>{S.open=r.id;render();};
+    $("#rl").appendChild(b);
+  });
+}
+
+/* ---------- new / edit room ---------- */
+function renderRoomEdit(){
+  const isNew=S.roomEdit==="new";
+  const r=isNew?{id:newId("r"),title:"",members:["pm"],brain:true,messages:[],createdAt:Date.now()}:S.rooms.find(x=>x.id===S.roomEdit);
+  if(!r){S.roomEdit=null;return render();}
+  setTop('<button class="back" id="back" aria-label="뒤로">‹</button><div class="grow"><h1></h1><small></small></div>');
+  $("#topbar h1").textContent=isNew?"새 방":r.title;$("#topbar small").textContent=isNew?"방 이름과 들어올 직원을 고르세요":"방 설정";
+  $("#back").onclick=()=>{S.roomEdit=null;render();};
+  const v=$("#view");
+  v.innerHTML=`<form class="card stack" id="rf">
+    <div class="field"><label for="r-title">방 이름</label><input type="text" id="r-title" placeholder="예: 동물 비밀노트 쇼츠팀" required></div>
+    <label class="check" style="border:0"><input type="checkbox" id="r-brain"> <span><b>뇌 공유</b><br><small style="color:var(--muted)">켜면 AI들이 이 방의 지난 대화를 모두 읽고 일해요. 끄면 자기를 부른 메시지만 봐요.</small></span></label>
+    <div class="label">참가 직원</div><div id="r-mem"></div>
+    <button class="btn" type="submit">${isNew?"방 만들기":"저장"}</button>
+    ${isNew?'':'<button class="btn danger" type="button" id="r-del">방 삭제</button>'}
+  </form>`;
+  $("#r-title").value=r.title;$("#r-brain").checked=!!r.brain;
+  [LEADER,...staff()].forEach(m=>{
+    const l=document.createElement("label");l.className="check";
+    const c=document.createElement("input");c.type="checkbox";c.value=m.id;c.id="rm-"+m.id;c.checked=r.members.includes(m.id);
+    l.appendChild(c);l.appendChild(avEl(m,28));
+    const s=document.createElement("span");s.className="grow";s.textContent=m.name+" · "+subOf(m)+(m.on?"":" (휴무)");l.appendChild(s);
+    $("#r-mem").appendChild(l);
+  });
+  $("#rf").onsubmit=async e=>{e.preventDefault();
+    const title=$("#r-title").value.trim();if(!title)return;
+    const mem=[...document.querySelectorAll("#r-mem input:checked")].map(x=>x.value);if(!mem.length)return;
+    const added=mem.filter(id=>!r.members.includes(id));
+    Object.assign(r,{title,members:mem,brain:$("#r-brain").checked});
+    if(isNew){r.messages.push({who:"sys",text:roomMembers(r).map(m=>m.name).join(", ")+" 들어왔어요. @이름 으로 불러 보세요.",ts:Date.now()});S.rooms.push(r);}
+    else if(added.length){r.messages.push({who:"sys",text:added.map(id=>member(id).name).join(", ")+" 들어왔어요.",ts:Date.now()});}
+    await saveRoom(r);S.roomEdit=null;S.open=r.id;render();};
+  if($("#r-del"))$("#r-del").onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){deleteRoom(r);S.roomEdit=null;S.open=null;render();}else{b.dataset.sure="1";b.textContent="정말 삭제할까요? 한 번 더 누르세요";}};
+}
+
+/* ---------- room ---------- */
+function curRoom(){return S.rooms.find(r=>r.id===S.open);}
+function renderRoom(){
+  const r=curRoom();if(!r){S.open=null;return renderRooms();}
+  setTop('<button class="back" id="back" aria-label="뒤로">‹</button><div class="grow"><h1></h1><small></small></div><button class="btn line sm" id="rset">설정</button>');
+  $("#topbar h1").textContent=r.title;
+  $("#topbar small").textContent=r.members.length+"명 · 뇌 공유 "+(r.brain?"켜짐":"꺼짐");
+  $("#back").onclick=()=>{S.open=null;render();};
+  $("#rset").onclick=()=>{S.roomEdit=r.id;render();window.scrollTo(0,0);};
+  const v=$("#view");v.innerHTML='<div id="feed" class="stack" style="gap:14px"></div>';
+  r.messages.forEach(m=>$("#feed").appendChild(msgEl(r,m)));
+  const c=document.createElement("div");c.className="compose";
+  c.innerHTML='<div class="chips" id="to"></div><textarea id="reply" rows="2" placeholder="@이름 으로 부르세요. 아무도 안 부르면 팀장이 받아요."></textarea><div class="row"><button class="btn sm" id="send">보내기</button><button class="btn ghost sm" id="stop" hidden>멈추기</button><button class="btn line sm" id="sum">대화 정리하기</button></div>';
+  v.appendChild(c);
+  roomMembers(r).forEach(m=>{const b=document.createElement("button");b.className="chip";b.textContent="@"+m.name;b.onclick=()=>{const t=$("#reply");t.value=(t.value&&!/\s$/.test(t.value)?t.value+" ":t.value)+"@"+m.name+" ";t.focus();};$("#to").appendChild(b);});
+  $("#send").onclick=()=>sendUser(r);
+  $("#stop").onclick=()=>{if(ctl)ctl.abort();};
+  $("#sum").onclick=()=>summarize(r);
+  syncBusy();
+}
+function msgEl(r,m){
+  const el=document.createElement("div");
+  if(m.who==="sys"){el.className="sys";el.textContent=m.text;return el;}
+  if(m.kind==="handoff")return handoffEl(r,m);
+  if(m.who==="me"){el.className="msg me";el.innerHTML='<div class="bubble"><div class="who">대표 <span></span></div><div class="body"></div></div>';el.querySelector(".who span").textContent=m.ts?when(m.ts):"";el.querySelector(".body").innerHTML=md(m.text);return el;}
+  el.className="msg";
+  el.innerHTML='<div class="av"></div><div class="bubble"><div class="who"></div><div class="body"></div><div class="tools"><button type="button">복사</button></div></div>';
+  const av=el.querySelector(".av");av.style.background=m.color||"#5B6B77";av.textContent=(m.name||"?").slice(0,1);
+  const w=el.querySelector(".who");w.textContent=(m.name||"")+" ";const sp=document.createElement("span");sp.textContent=(m.sub||"")+(m.ts?" · "+when(m.ts):"");w.appendChild(sp);
+  el.querySelector(".body").innerHTML=m.text?md(m.text):'<span class="typing">작성 중…</span>';
+  const cb=el.querySelector(".tools button");cb.onclick=()=>copyText(m.text||"",cb,el.querySelector(".body"));
+  el._body=el.querySelector(".body");el._msg=m;return el;
+}
+function handoffEl(r,h){
+  const m=member(h.target)||{name:h.name||"직원",engine:"",id:h.target};
+  const d=document.createElement("section");d.className="handoff"+(h.state==="wait"?"":" done");
+  if(h.state!=="wait"){d.innerHTML='<div class="row"><span class="tag"></span><span class="grow" style="font-size:13.5px"></span></div>';
+    d.querySelector(".tag").textContent=m.engine||"외부";d.querySelector(".tag").style.background=engineColor(m.engine);
+    d.querySelector(".grow").textContent=m.name+"에게 전달 "+(h.state==="skip"?"건너뜀":"완료");return d;}
+  d.innerHTML='<div class="row"><span class="tag"></span><h3 class="grow"></h3></div><p style="margin:0;font-size:13.5px"><b></b> 앱은 이 방에 직접 들어올 수 없어요. 아래 메시지를 복사해 그 앱 채팅창에 붙여넣고, 받은 답을 아래 칸에 붙여넣어 주세요.</p><pre></pre><button class="btn ghost sm" style="align-self:flex-start" data-k="cpy">메시지 복사</button><div class="field"><label></label><textarea rows="4" placeholder="받은 답을 여기에 붙여넣기"></textarea></div><div class="row"><button class="btn sm" data-k="done">답 올리기</button><button class="btn line sm" data-k="skip">건너뛰기</button></div>';
+  d.querySelector(".tag").textContent=m.engine;d.querySelector(".tag").style.background=engineColor(m.engine);
+  d.querySelector("h3").textContent=m.name+"에게 전달";d.querySelector("p b").textContent=m.engine;
+  d.querySelector("pre").textContent=h.text;
+  const ta=d.querySelector("textarea");ta.id="ho-"+h.id;d.querySelector("label").htmlFor=ta.id;d.querySelector("label").textContent=m.name+"의 답";
+  d.querySelector('[data-k="cpy"]').onclick=e=>copyText(h.text,e.currentTarget,d.querySelector("pre"));
+  d.querySelector('[data-k="done"]').onclick=async()=>{
+    const t=ta.value.trim();if(!t){ta.focus();return;}if(S.busy)return;
+    h.state="done";const msg={who:m.id,name:m.name,sub:subOf(m),color:colorOf(m),text:t,ts:Date.now()};
+    r.messages.splice(r.messages.indexOf(h)+1,0,msg);await saveRoom(r);render();
+    const next=mentions(t,r).filter(x=>x!==m.id);
+    await runChain(r,next,m.id);
+  };
+  d.querySelector('[data-k="skip"]').onclick=async()=>{if(S.busy)return;h.state="skip";await saveRoom(r);render();await runChain(r,[],null);};
+  return d;
+}
+
+/* ---------- AI engine ---------- */
+function syncBusy(){const s=$("#send"),st=$("#stop"),sm=$("#sum");if(s)s.disabled=S.busy;if(sm)sm.disabled=S.busy;if(st)st.hidden=!S.busy;}
 function errText(e){const c=e&&e.code;
   if(c==="cancelled")return"(대표님이 멈췄어요)";
   if(c==="not_granted")return"(AI 사용이 허용되지 않았어요. 권한 안내에서 허용해 주세요.)";
   if(c==="rate_limited")return"(요청이 많아 잠시 쉬어야 해요. 1~2분 뒤 다시 보내 주세요.)";
-  return"(작업 중 문제가 생겼어요: "+(e&&e.message?e.message:"알 수 없는 오류")+")";}
-function pushFrom(p,m,text){const msg={who:m.id,name:m.name,sub:subOf(m),color:colorOf(m),text};p.messages.push(msg);return msg;}
-async function ask(p,m,prompt){
-  const msg=pushFrom(p,m,"");if(S.open===p.id)render();
+  return"(문제가 생겼어요: "+(e&&e.message?e.message:"알 수 없는 오류")+")";}
+function roster(r,selfId){return roomMembers(r).filter(m=>m.id!==selfId).map(m=>"- @"+m.name+" ("+subOf(m)+")"+(isAuto(m)?"":" [외부 앱, 대표가 전달해 줌]")).join("\n");}
+function context(r,callerMsg){
+  if(r.brain)return"[이 방의 지금까지 대화]\n"+thread(r,16000);
+  const recent=r.messages.filter(x=>x.who!=="sys"&&x.kind!=="handoff").slice(-3);
+  return"[최근 메시지]\n"+recent.map(x=>"["+(x.who==="me"?"대표":x.name)+"]\n"+x.text).join("\n\n");
+}
+function promptFor(r,m){
+  const rules=m.id==="pm"
+    ?"당신은 이 방의 팀장입니다. 대표가 일을 지시하면 직접 다 하지 말고, 필요한 팀원 1~4명을 골라 답 안에 @이름 으로 부르고 각자 할 일을 한 줄씩 구체적으로 배정하세요. 앞 사람 결과를 뒷사람이 쓰도록 순서를 정하세요. 질문이나 간단한 대화에는 아무도 부르지 말고 직접 답하세요."
+    :"당신을 부른 요청에 대해 당신이 맡은 결과물만 쓰세요. 다른 팀원의 도움이 꼭 필요할 때만 @이름 으로 부르고 할 일을 구체적으로 쓰세요. 대부분은 아무도 부르지 않습니다. 팀장을 부를 필요는 없습니다.";
+  return persona(m)+"\n\n[회사 정보]\n"+brandText()+"\n\n[대화방: "+r.title+"]\n참가자: 대표(사람)\n"+roster(r,m.id)+"\n\n"+context(r)+"\n\n[규칙]\n"+rules+"\n자기 이름을 @로 부르지 마세요. 이미 다른 사람이 낸 결과를 반복하지 마세요.";
+}
+function externalText(r,m){
+  return"[AI 마케팅 회사 · "+r.title+" 방에서 온 메시지]\n받는 사람: "+m.name+(m.role&&m.role!=="미정"?" ("+m.role+")":"")+"\n\n[회사 정보]\n"+brandText()+"\n\n"+context(r)+"\n\n위 대화에서 "+m.name+"을(를) 부른 요청에 답해 주세요."+(m.prompt?"\n업무 방식: "+m.prompt:"")+"\n다른 팀원에게 넘길 일이 있으면 @이름 으로 적어 주세요. 팀원: "+roomMembers(r).filter(x=>x.id!==m.id).map(x=>"@"+x.name).join(", ");
+}
+async function ask(r,m,prompt){
+  const msg={who:m.id,name:m.name,sub:subOf(m),color:colorOf(m),text:"",ts:Date.now()};r.messages.push(msg);
+  if(S.open===r.id)render();
   const node=()=>{const els=document.querySelectorAll("#feed .msg");return els[els.length-1];};
   const n0=node();if(n0)n0.scrollIntoView({block:"end",behavior:"smooth"});
   ctl=new AbortController();let stopped=false;
-  try{const r=await sample(prompt,{cache:false,signal:ctl.signal,onText:({text})=>{msg.text=text;const n=node();if(n&&n._msg===msg)n._body.innerHTML=md(text);}});
-    msg.text=r.text+(r.truncated?"\n\n(분량이 길어 여기서 끊겼어요. \"이어서 써줘\"라고 보내 주세요.)":"");}
-  catch(e){msg.text=(msg.text?msg.text+"\n\n":"")+errText(e);if(e&&e.code==="cancelled")stopped=true;}
-  await saveProject(p);if(S.open===p.id)render();
-  if(stopped)throw{code:"cancelled"};
+  try{const res=await sample(prompt,{cache:false,signal:ctl.signal,onText:({text})=>{msg.text=text;const n=node();if(n&&n._msg===msg)n._body.innerHTML=md(text);}});
+    msg.text=res.text+(res.truncated?"\n\n(분량이 길어 여기서 끊겼어요. \"이어서 써줘\"라고 보내 주세요.)":"");}
+  catch(e){msg.text=(msg.text?msg.text+"\n\n":"")+errText(e);if(e&&(e.code==="cancelled"||e.code==="not_granted"||e.code==="rate_limited"))stopped=true;}
+  await saveRoom(r);if(S.open===r.id)render();
+  if(stopped)throw{code:"stop"};
   return msg.text;
 }
-
-async function startProject(){
-  const brief=($("#brief").value||"").trim();if(!brief){$("#brief").focus();return;}
+const MAX_HOPS=8;
+async function runChain(r,queue,fromId){
   if(!sample||S.busy)return;
-  const p={id:newId("p"),title:brief.slice(0,24)+(brief.length>24?"…":""),brief,status:"running",createdAt:Date.now(),messages:[{who:"me",text:brief}],queue:[],needFinal:true};
-  S.projects.push(p);S.open=p.id;S.busy=true;await saveProject(p);render();
-  const team=working();
-  const roster=team.map(m=>"- "+m.id+": "+m.name+" ["+m.engine+", "+(isAuto(m)?"즉시 작업":"대표가 지시서를 전달")+"] 담당: "+(m.role||"미정")+(m.prompt?" / "+m.prompt:"")).join("\n");
-  const msg=pushFrom(p,LEADER,"업무를 나누고 있어요…");render();
-  let plan=null;ctl=new AbortController();
+  S.busy=true;syncBusy();
+  let hops=0;
   try{
-    plan=await sample.json(persona(LEADER)+`
-
-[회사 정보]
-${brandText()}
-
-[대표의 지시]
-${brief}
-
-[팀원 목록]
-${roster}
-
-할 일: 이 지시를 끝내는 데 필요한 팀원만 1~5명 골라 각자 구체적인 업무를 배정하세요. 담당이 "미정"인 팀원에게도 적합한 일을 줄 수 있습니다. 순서는 앞 사람 결과를 뒷사람이 참고할 수 있게 정하세요.
-JSON 객체 하나만 답하세요: {"title": "업무 제목(15자 이내)", "summary": "대표에게 한두 문장으로 계획 설명", "assignments": [{"id": "팀원 id", "task": "구체적 업무 지시"}]}`,{signal:ctl.signal,cache:false});
-  }catch(e){msg.text=errText(e);}
-  if(plan){
-    const ids=new Set(team.map(m=>m.id));
-    const asg=(Array.isArray(plan.assignments)?plan.assignments:[]).filter(a=>a&&ids.has(a.id)&&a.task).slice(0,6).map(a=>({id:a.id,task:String(a.task)}));
-    if(plan.title)p.title=String(plan.title).slice(0,30);
-    msg.text=(plan.summary?String(plan.summary)+"\n\n":"")+"**업무 배정**\n"+(asg.length?asg.map(a=>{const m=member(a.id);return"- "+m.name+(isAuto(m)?"":" ("+m.engine+", 지시서 전달)")+": "+a.task;}).join("\n"):"- 제가 직접 정리하겠습니다.");
-    p.queue=asg;
-  }else{p.needFinal=false;}
-  await saveProject(p);S.busy=false;runQueue(p);
-}
-
-async function runQueue(p){
-  if(S.busy)return;S.busy=true;p.status="running";if(S.open===p.id)render();
-  try{
-    while(p.queue&&p.queue.length){
-      const item=p.queue[0],m=member(item.id);
-      if(!m){p.queue.shift();continue;}
-      if(!isAuto(m)){S.busy=false;await saveProject(p);if(S.open===p.id)render();else render();return;}
-      await ask(p,m,persona(m)+`
-
-[회사 정보]
-${brandText()}
-
-[대표의 원래 지시]
-${p.brief}
-
-[지금까지 팀 대화]
-${thread(p,14000)}
-
-[${item.followup?"대표가 당신에게 보낸 요청":"팀장이 당신에게 배정한 업무"}]
-${item.task}
-
-앞 팀원 결과가 있으면 이어받아 일관되게 작업하세요. 수정 요청이면 고친 결과물 전체를 다시 주세요. 당신 결과물만 쓰세요.`);
-      p.queue.shift();await saveProject(p);
+    queue=queue.slice();
+    while(queue.length&&hops<MAX_HOPS){
+      const id=queue.shift(),m=member(id);if(!m||!r.members.includes(id))continue;
+      if(!isAuto(m)){
+        r.messages.push({id:newId("h"),kind:"handoff",target:id,name:m.name,state:"wait",text:externalText(r,m),ts:Date.now()});
+        await saveRoom(r);if(S.open===r.id)render();continue;
+      }
+      const reply=await ask(r,m,promptFor(r,m));hops++;
+      const next=mentions(reply,r).filter(x=>x!==id);
+      if(id==="pm"&&next.length)r.awaitWrap=true;
+      next.forEach(n=>{if(!queue.includes(n))queue.push(n);});
     }
-    if(p.needFinal){
-      p.needFinal=false;
-      await ask(p,LEADER,persona(LEADER)+`
-
-[회사 정보]
-${brandText()}
-
-[대표의 지시]
-${p.brief}
-
-[팀 작업 내용]
-${thread(p,24000)}
-
-할 일: 팀 결과를 검토해 대표에게 최종 보고하세요. 형식:
-**최종 보고** (핵심 결론 2~3문장)
-**바로 실행할 것** (순서대로 목록)
-**대표님 결정 필요** (있으면 목록, 없으면 생략)
-팀원 결과를 그대로 반복하지 말고, 서로 맞지 않는 부분이 있으면 바로잡아 주세요.`);
+    const waiting=r.messages.some(x=>x.kind==="handoff"&&x.state==="wait");
+    if(r.awaitWrap&&!waiting&&fromId!=="pm"&&r.members.includes("pm")){
+      r.awaitWrap=false;
+      await ask(r,LEADER,persona(LEADER)+"\n\n[회사 정보]\n"+brandText()+"\n\n[이 방의 대화]\n"+thread(r,24000)+"\n\n팀원들의 결과가 모였습니다. 대표에게 최종 보고하세요. 형식:\n**최종 보고** (핵심 결론 2~3문장)\n**바로 실행할 것** (순서대로 목록)\n**대표님 결정 필요** (있으면 목록, 없으면 생략)\n팀원 결과를 그대로 반복하지 말고 서로 맞지 않는 부분은 바로잡으세요. 아무도 @로 부르지 마세요.");
     }
-  }catch(e){p.queue=[];p.needFinal=false;}
-  p.status="done";S.busy=false;await saveProject(p);render();
+    if(hops>=MAX_HOPS&&queue.length)r.messages.push({who:"sys",text:"AI끼리 너무 오래 주고받아서 멈췄어요. 이어서 하려면 다시 불러 주세요.",ts:Date.now()});
+  }catch(e){r.awaitWrap=false;}
+  S.busy=false;await saveRoom(r);render();
 }
-
-async function followUp(p,targetId){
-  const box=$("#reply");const t=(box.value||"").trim();if(!t||S.busy||!sample)return;
-  const m=member(targetId);
-  p.messages.push({who:"me",text:(targetId!=="pm"?"@"+m.name+" ":"")+t});box.value="";
-  if(targetId==="pm"){
-    S.busy=true;p.status="running";await saveProject(p);render();
-    try{await ask(p,LEADER,persona(LEADER)+`
-
-[회사 정보]
-${brandText()}
-
-[이 업무의 지금까지 대화]
-${thread(p,30000)}
-
-대표가 방금 팀장인 당신에게 마지막 메시지를 보냈습니다. 직접 답하세요. 특정 팀원이 다시 해야 할 일이면 누구에게 무엇을 시킬지 제안하세요.`);}catch(e){}
-    S.busy=false;p.status="done";await saveProject(p);render();return;
-  }
-  p.queue=[{id:targetId,task:t,followup:true}];p.needFinal=false;await saveProject(p);runQueue(p);
+async function sendUser(r){
+  const box=$("#reply");const t=(box.value||"").trim();if(!t||S.busy)return;
+  if(!sample){box.focus();return;}
+  r.messages.push({who:"me",text:t,ts:Date.now()});box.value="";r.awaitWrap=false;
+  await saveRoom(r);render();
+  let q=mentions(t,r);
+  if(!q.length)q=[r.members.includes("pm")?"pm":r.members[0]];
+  await runChain(r,q,"me");
+}
+async function summarize(r){
+  if(S.busy||!sample)return;
+  S.busy=true;syncBusy();
+  const m=r.members.includes("pm")?LEADER:(roomMembers(r).find(isAuto)||LEADER);
+  try{await ask(r,m,persona(m)+"\n\n[이 방의 대화]\n"+thread(r,30000)+"\n\n이 대화를 대표가 한눈에 보도록 정리하세요: **결정된 것**, **나온 결과물**(누가 무엇을), **남은 할 일**(담당자 포함). 아무도 @로 부르지 마세요.");}catch(e){}
+  S.busy=false;await saveRoom(r);render();
 }
 
 /* ---------- boot ---------- */
-document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.open=null;S.edit=null;S.acctEdit=null;render();window.scrollTo(0,0);});
+function ensureDefaultRoom(){
+  if(S.rooms.length)return;
+  const r={id:"main",title:"AI 마케팅 본사",members:["pm",...working().map(s=>s.id)],brain:true,messages:[],createdAt:Date.now()};
+  r.messages.push({who:"sys",text:"한팀장과 직원 "+(r.members.length-1)+"명이 들어왔어요. @이름 으로 부르거나, 그냥 쓰면 팀장이 받아서 일을 나눠요.",ts:Date.now()});
+  S.rooms.push(r);saveRoom(r);
+}
+function fromProject(x,id){
+  const msgs=(x.messages||[]).map(m=>Object.assign({ts:x.createdAt},m));
+  const mem=["pm"];msgs.forEach(m=>{if(m.who&&m.who!=="me"&&m.who!=="pm"&&member(m.who)&&!mem.includes(m.who))mem.push(m.who);});
+  return{id,title:x.title||"이전 업무",members:mem,brain:true,messages:msgs,createdAt:x.createdAt||Date.now(),updatedAt:x.createdAt||Date.now()};
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.open=null;S.edit=null;S.acctEdit=null;S.roomEdit=null;render();window.scrollTo(0,0);});
 lsLoad();staff();render();
 
 (async()=>{
   const c=window.claude;
-  if(!c||!c.use){S.loaded=true;render();return;}
+  if(!c||!c.use){S.loaded=true;ensureDefaultRoom();render();return;}
   const [smp,d,u]=await Promise.all([c.use("sample"),c.use("db"),c.use("user")]);
   sample=smp;S.loaded=true;
   if(d&&u){
@@ -554,21 +566,24 @@ lsLoad();staff();render();
       uid=await u.id();
       if(uid){
         db=d;
-        const snap=await Promise.race([col().get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
-        const projects=[],accounts=[];let settings=null;
+        const snap=await Promise.race([col().get(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("timeout")),10000))]);
+        const rooms=[],accounts=[],old=[];let settings=null;
         snap.docs.forEach(s=>{const x=s.data();if(!x)return;
           if(x.kind==="settings")settings=x;
-          else if(x.kind==="project")projects.push(Object.assign({id:s.id},x));
+          else if(x.kind==="room")rooms.push(Object.assign({id:s.id},x));
+          else if(x.kind==="project")old.push([s.id,x]);
           else if(x.kind==="account")accounts.push(Object.assign({id:s.id},x));});
-        const ids=new Set(projects.map(p=>p.id));
-        for(const lp of S.projects){if(!ids.has(lp.id)){projects.push(lp);saveProject(lp);}}
-        S.projects=projects.map(p=>{if(p.status==="running"&&!S.busy)p.status="done";if(!Array.isArray(p.queue))p.queue=[];return p;});
-        S.accounts=accounts;
         if(settings){S.settings={brand:settings.brand||{},staff:Array.isArray(settings.staff)?settings.staff:null,leaderRule:settings.leaderRule||""};staff();}
+        const ids=new Set(rooms.map(r=>r.id));
+        for(const lr of S.rooms){if(!ids.has(lr.id)){rooms.push(lr);ids.add(lr.id);}}
+        S.rooms=rooms;S.accounts=accounts;
+        for(const [id,x] of old){const r=fromProject(x,id);S.rooms.push(r);await saveRoom(r);}
+        S.rooms.forEach(r=>{(r.messages||[]).forEach(m=>{if(m.kind==="handoff"&&!m.id)m.id=newId("h");});});
         saveSettings();
       }
     }catch(e){console.warn("db",e);db=null;}
   }
+  ensureDefaultRoom();
   if(!S.busy)render();else syncBusy();
 })();
 })();
