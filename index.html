@@ -913,7 +913,7 @@ function renderBanners(){
   let html="";
   const humans=new Set((r.log||[]).filter(m=>m.kind==="chat" && (m.from===USER_ID||/^guest-/.test(m.from)) && m.from!==myId()).map(m=>m.from));
   const people=humans.size;
-  if(!isGuest() && !r.motdHide && people===0){
+  if(!isGuest() && !r.motdHide && people===0 && !(r.ai||[]).length){
     html+='<div class="banner"><div class="grow"><b>아직 이 방엔 나뿐이에요.</b> 사람이나 AI를 불러 보세요<span class="small">한 방에 사람·AI 합쳐 나 포함 12명까지 함께해요</span></div>'+
       '<div class="acts"><button data-b="invite" class="hot">사람 초대</button><button data-b="ai">AI 넣기</button></div><button class="x" data-b="hide">✕</button></div>';
   }
