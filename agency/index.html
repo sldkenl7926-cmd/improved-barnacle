@@ -7,18 +7,18 @@
 :root{
   --bg:#F3F5F7; --surface:#FFFFFF; --ink:#14232E; --muted:#5B6B77; --line:#DCE2E7;
   --accent:#E8892B; --accent-ink:#FFFFFF; --deep:#1D4E5F; --deep-soft:#E3EEF1;
-  --ok:#2E7D4F; --warn:#B4541A;
+  --ok:#2E7D4F; --warn:#B4541A; --wait-bg:#FFF4E6;
   --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F171D; --surface:#17232B; --ink:#E6EDF1; --muted:#93A3AE; --line:#293943;
   --accent:#F09A45; --accent-ink:#1A1206; --deep:#7FC1D3; --deep-soft:#1C3440;
-  --ok:#6CC791; --warn:#F0A070; color-scheme:dark}}
+  --ok:#6CC791; --warn:#F0A070; --wait-bg:#2A2116; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F171D; --surface:#17232B; --ink:#E6EDF1; --muted:#93A3AE; --line:#293943;
   --accent:#F09A45; --accent-ink:#1A1206; --deep:#7FC1D3; --deep-soft:#1C3440;
-  --ok:#6CC791; --warn:#F0A070; color-scheme:dark}
+  --ok:#6CC791; --warn:#F0A070; --wait-bg:#2A2116; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
@@ -29,24 +29,28 @@ button{cursor:pointer}
 .wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:10px;padding-block:12px}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--deep);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.02em;flex:none}
-.top h1{font-size:17px;margin:0;line-height:1.2;text-wrap:balance}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--deep);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.top h1{font-size:17px;margin:0;line-height:1.25;text-wrap:balance}
 .top small{display:block;color:var(--muted);font-size:12px}
-.top .back{border:0;background:none;font-size:22px;padding:0 6px 0 0;line-height:1}
+.top .back{border:0;background:none;font-size:24px;padding:0 6px 0 0;line-height:1}
 main{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 main .wrap{padding-block:16px;display:flex;flex-direction:column;gap:14px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
 nav.tabs button{border:0;background:none;padding:10px 0 12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current="page"]{color:var(--deep);font-weight:600}
 .label{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stack{display:flex;flex-direction:column;gap:10px}
 .btn{border:0;border-radius:11px;padding:12px 16px;font-weight:600;background:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.ghost{background:var(--deep-soft);color:var(--deep)}
+.btn.line{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:transparent;border:1px solid var(--warn);color:var(--warn)}
 .btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
-textarea,input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:11px 12px;resize:vertical}
+textarea,input[type=text],input[type=password],select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:11px 12px}
+textarea{resize:vertical}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1;min-width:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -54,15 +58,12 @@ textarea,input[type=text]{width:100%;border:1px solid var(--line);background:var
 .chip[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:var(--surface)}
 .notice{background:var(--deep-soft);color:var(--deep);border-radius:12px;padding:12px 14px;font-size:13.5px}
 .notice.warn{color:var(--warn)}
-/* project list */
-.plist{display:flex;flex-direction:column;gap:10px}
 .pitem{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
 .pitem h3{margin:0 0 2px;font-size:15px}
 .pitem p{margin:0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .status{flex:none;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--deep-soft);color:var(--deep);white-space:nowrap}
 .status.run{background:var(--accent);color:var(--accent-ink)}
 .status.ex{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
-/* feed */
 .msg{display:flex;gap:10px;align-items:flex-start}
 .av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
 .bubble{min-width:0;flex:1;background:var(--surface);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:11px 13px}
@@ -81,18 +82,22 @@ textarea,input[type=text]{width:100%;border:1px solid var(--line);background:var
 .tools button{border:0;background:none;color:var(--muted);font-size:12px;padding:2px 4px}
 .typing{color:var(--muted);font-size:13px}
 .compose{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 20px rgba(10,30,40,.08)}
-/* team */
-.member{display:flex;gap:12px;align-items:flex-start}
+.handoff{background:var(--wait-bg);border:1px solid var(--accent);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.handoff h3{margin:0;font-size:15px}
+.handoff pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--f-body);font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0;max-height:220px;overflow:auto}
+.member{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .member h3{margin:0;font-size:15px}
-.member p{margin:2px 0 0;font-size:13px;color:var(--muted)}
-.switch{flex:none;width:44px;height:26px;border-radius:999px;border:0;background:var(--line);position:relative}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);transition:left .15s}
-.switch[aria-checked="true"]{background:var(--ok)}
-.switch[aria-checked="true"]::after{left:21px}
-details summary{cursor:pointer;font-size:13px;color:var(--deep);margin-top:6px}
+.member p{margin:0;font-size:13px;color:var(--muted)}
+.member.off{opacity:.55}
+.tag{font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;color:#fff;white-space:nowrap}
 .field{display:flex;flex-direction:column;gap:5px}
 .field label{font-size:13px;font-weight:600}
-.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.field small{color:var(--muted);font-size:12px}
+.group{display:flex;flex-direction:column;gap:8px}
+.acct{display:flex;flex-direction:column;gap:6px}
+.acct .kv{display:flex;gap:8px;align-items:center;font-size:14px}
+.acct .kv b{width:58px;flex:none;font-weight:500;color:var(--muted);font-size:12.5px}
+.acct .kv span{flex:1;min-width:0;overflow-wrap:anywhere;font-family:var(--f-mono);font-size:13.5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -100,213 +105,306 @@ details summary{cursor:pointer;font-size:13px;color:var(--deep);margin-top:6px}
 <main><div class="wrap" id="view"></div></main>
 <nav class="tabs" aria-label="메뉴"><div class="wrap">
   <button data-tab="work" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>업무</button>
-  <button data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 15.2c2.6-.4 5 .9 5.6 3.8"/></svg>팀원</button>
-  <button data-tab="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5"/></svg>우리 브랜드</button>
+  <button data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 15.2c2.6-.4 5 .9 5.6 3.8"/></svg>직원</button>
+  <button data-tab="acct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>계정</button>
+  <button data-tab="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5"/></svg>브랜드</button>
 </div></nav>
 
 <script>
 (function(){
 "use strict";
-/* ---------- team ---------- */
-const TEAM = [
- {id:"pm", name:"한실장", role:"총괄 디렉터", color:"#1D4E5F",
-  desc:"지시를 받아 업무를 나누고, 팀원 결과를 모아 최종 보고합니다.",
-  prompt:"당신은 마케팅 대행사의 총괄 디렉터입니다. 대표의 지시를 정확히 이해하고, 실행 가능한 계획과 결론을 냅니다."},
- {id:"strategy", name:"윤기획", role:"전략기획", color:"#6B4FA3",
-  desc:"타겟, 경쟁사, 차별점, 핵심 메시지와 캠페인 방향을 잡습니다.",
-  prompt:"당신은 마케팅 전략기획자입니다. 타겟 고객의 구체적인 상황, 구매 이유, 경쟁 대비 차별점, 핵심 메시지 1문장, 캠페인 콘셉트를 정리합니다."},
- {id:"copy", name:"서카피", role:"카피라이터", color:"#C2410C",
-  desc:"헤드라인, 광고 문구, 상세페이지 문구를 씁니다.",
-  prompt:"당신은 카피라이터입니다. 짧고 구체적이며 혜택이 분명한 한국어 카피를 씁니다. 헤드라인은 여러 안을 주고 각각 어떤 심리를 노리는지 한 줄로 설명합니다."},
- {id:"content", name:"정PD", role:"숏폼 콘텐츠 PD", color:"#B42346",
-  desc:"쇼츠·릴스·틱톡 대본과 장면 구성을 만듭니다.",
-  prompt:"당신은 숏폼 영상 PD입니다. 첫 1~2초 훅, 장면별 화면/자막/내레이션, 길이(초), 마지막 행동 유도까지 표로 짜듯 구체적으로 씁니다."},
- {id:"design", name:"민디자인", role:"디자인 디렉터", color:"#0E7C86",
-  desc:"썸네일·배너 콘셉트와 이미지 생성 프롬프트를 만듭니다.",
-  prompt:"당신은 디자인 디렉터입니다. 색, 구도, 글자 배치를 구체적으로 지시하고, 이미지 생성 AI에 넣을 영어 프롬프트를 함께 줍니다."},
- {id:"sns", name:"오매니저", role:"SNS 운영", color:"#2E7D4F",
-  desc:"채널별 게시글, 해시태그, 업로드 일정을 짭니다.",
-  prompt:"당신은 SNS 운영 매니저입니다. 인스타그램, 유튜브, 네이버 블로그 등 채널 특성에 맞게 게시글을 따로 쓰고, 해시태그와 요일·시간대별 업로드 일정을 제안합니다."},
- {id:"ads", name:"강퍼포", role:"퍼포먼스 마케터", color:"#8A5A00",
-  desc:"광고 타겟팅, 예산 배분, 성과 지표와 테스트 계획을 세웁니다.",
-  prompt:"당신은 퍼포먼스 마케터입니다. 광고 매체, 타겟 설정, 예산 배분 예시, A/B 테스트 항목, 봐야 할 지표(CTR, CPC, ROAS 등)와 목표치를 제시합니다. 숫자는 추정치임을 밝힙니다."}
+/* ---------- engines & default staff ---------- */
+const ENGINE_COLORS={"Claude":"#C46A1C","피클":"#4F8A2B","키링":"#C2407A","부이":"#2F6FB5","큐이":"#7A4FB0","하크":"#9A2F2F"};
+const engineColor=e=>ENGINE_COLORS[e]||"#5B6B77";
+const isAuto=s=>s.engine==="Claude";
+const LEADER={id:"pm",name:"한팀장",role:"팀장",engine:"Claude",color:"#1D4E5F",
+  prompt:"당신은 마케팅 회사의 팀장입니다. 대표의 지시를 정확히 이해하고, 팀원에게 일을 나누고, 결과를 검토해 결론을 냅니다."};
+const DEF_CLAUDE=[
+ ["strategy","윤기획","전략기획","타겟 고객의 구체적인 상황, 구매 이유, 경쟁 대비 차별점, 핵심 메시지 1문장, 캠페인 콘셉트를 정리합니다."],
+ ["copy","서카피","카피라이터","짧고 구체적이며 혜택이 분명한 카피를 씁니다. 헤드라인은 여러 안을 주고 각각 노리는 심리를 한 줄로 설명합니다."],
+ ["content","정PD","숏폼 콘텐츠 PD","첫 1~2초 훅, 장면별 화면/자막/내레이션, 길이(초), 마지막 행동 유도까지 구체적으로 씁니다."],
+ ["design","민디자인","디자인 디렉터","썸네일·배너의 색, 구도, 글자 배치를 지시하고 이미지 생성 AI용 영어 프롬프트를 함께 줍니다."],
+ ["sns","오매니저","SNS 운영","채널별 게시글을 따로 쓰고 해시태그와 요일·시간대별 업로드 일정을 제안합니다."],
+ ["ads","강퍼포","퍼포먼스 마케터","광고 매체, 타겟, 예산 배분 예시, A/B 테스트 항목, 성과 지표와 목표치를 제시합니다. 숫자는 추정치임을 밝힙니다."]
 ];
-const byId = Object.fromEntries(TEAM.map(m=>[m.id,m]));
+function defaultStaff(){
+  const list=DEF_CLAUDE.map(([id,name,role,prompt])=>({id,name,role,engine:"Claude",prompt,on:true}));
+  [["피클",4,"pickle"],["키링",2,"keyring"],["부이",1,"buoy"],["큐이",2,"cui"],["하크",1,"hark"]].forEach(([e,n,k])=>{
+    for(let i=1;i<=n;i++) list.push({id:k+i,name:e+(n>1?i:""),role:"미정",engine:e,prompt:"",on:true});
+  });
+  return list;
+}
 
 /* ---------- example (shown only when there are no projects) ---------- */
-const EXAMPLE = {id:"example", example:true, title:"신제품 텀블러 런칭 홍보", status:"done", createdAt:Date.now()-86400000,
- brief:"다음 주에 출시하는 보온 텀블러 홍보 계획 세워줘. 20~30대 직장인 대상.",
+const EXAMPLE={id:"example",example:true,title:"신제품 텀블러 런칭 홍보",status:"done",createdAt:Date.now()-86400000,
+ brief:"다음 주에 출시하는 보온 텀블러 홍보 계획 세워줘. 20~30대 직장인 대상.",queue:[],
  messages:[
-  {who:"me", text:"다음 주에 출시하는 보온 텀블러 홍보 계획 세워줘. 20~30대 직장인 대상."},
-  {who:"pm", text:"**업무 배정**\n- 윤기획: 타겟과 핵심 메시지 정리\n- 서카피: 헤드라인 5안\n- 정PD: 15초 쇼츠 대본 1편\n- 오매니저: 첫 주 업로드 일정"},
-  {who:"copy", text:"#### 헤드라인 5안\n1. **오후 3시에도 아침 커피 온도** — 지속력 강조\n2. 회의실까지 따라오는 뜨거움 — 직장 상황 공감\n3. 하루 한 잔 값 아끼는 6시간 — 절약 심리\n4. 책상 위 가장 예쁜 습관 — 디자인 소구\n5. 퇴근길에도 얼음이 그대로 — 여름 확장"},
-  {who:"pm", text:"**최종 보고**\n핵심 메시지는 '오후 3시에도 아침 커피 온도'로 갑니다. 쇼츠 1편을 월요일 아침 8시에 먼저 올리고, 반응 좋은 카피로 광고를 돌리는 순서를 추천합니다.\n\n**대표님 결정 필요**\n- 출시 할인 여부\n- 광고 예산 규모"}
+  {who:"me",text:"다음 주에 출시하는 보온 텀블러 홍보 계획 세워줘. 20~30대 직장인 대상."},
+  {who:"pm",name:"한팀장",sub:"팀장",color:"#1D4E5F",text:"**업무 배정**\n- 윤기획: 타겟과 핵심 메시지 정리\n- 서카피: 헤드라인 5안\n- 피클1: 15초 쇼츠 대본 1편 (지시서 전달)"},
+  {who:"copy",name:"서카피",sub:"Claude · 카피라이터",color:"#C46A1C",text:"#### 헤드라인 5안\n1. **오후 3시에도 아침 커피 온도** — 지속력 강조\n2. 회의실까지 따라오는 뜨거움 — 직장 상황 공감\n3. 하루 한 잔 값 아끼는 6시간 — 절약 심리\n4. 책상 위 가장 예쁜 습관 — 디자인 소구\n5. 퇴근길에도 얼음이 그대로 — 여름 확장"},
+  {who:"pickle1",name:"피클1",sub:"피클 · 쇼츠 대본",color:"#4F8A2B",text:"(대표님이 피클에서 받아 붙여넣은 결과가 여기에 들어가요)"},
+  {who:"pm",name:"한팀장",sub:"팀장",color:"#1D4E5F",text:"**최종 보고**\n핵심 메시지는 '오후 3시에도 아침 커피 온도'로 갑니다.\n\n**대표님 결정 필요**\n- 출시 할인 여부\n- 광고 예산 규모"}
  ]};
 
 /* ---------- state ---------- */
-let S = {tab:"work", open:null, projects:[], settings:{brand:{}, off:{}, extra:{}}, busy:false, loaded:false};
-let db=null, uid=null, sample=null, ctl=null;
+let S={tab:"work",open:null,edit:null,acctEdit:null,projects:[],accounts:[],
+  settings:{brand:{},staff:null,leaderRule:""},busy:false,loaded:false};
+let db=null,uid=null,sample=null,ctl=null;
 const LS="agency.v1";
-
-function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||"null"); if(v){S.projects=v.projects||[]; S.settings=Object.assign(S.settings,v.settings||{});}}catch(e){}}
+function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v){S.projects=v.projects||[];if(v.settings){S.settings.brand=v.settings.brand||{};S.settings.staff=v.settings.staff||null;S.settings.leaderRule=v.settings.leaderRule||"";}}}catch(e){}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({projects:S.projects,settings:S.settings}));}catch(e){}}
+function staff(){if(!Array.isArray(S.settings.staff))S.settings.staff=defaultStaff();return S.settings.staff;}
 function col(){return db.collection("data/users/"+uid);}
 async function saveProject(p){
-  lsSave();
-  if(db&&uid){try{await col().doc(p.id).set({kind:"project",title:p.title,brief:p.brief,status:p.status,createdAt:p.createdAt,messages:p.messages});}catch(e){console.warn(e)}}
+  if(p.example)return; lsSave();
+  if(db&&uid){try{await col().doc(p.id).set({kind:"project",title:p.title,brief:p.brief,status:p.status,createdAt:p.createdAt,messages:p.messages,queue:p.queue||[],needFinal:!!p.needFinal});}catch(e){console.warn(e)}}
 }
-async function deleteProject(p){
-  S.projects=S.projects.filter(x=>x.id!==p.id); lsSave();
-  if(db&&uid){try{await col().doc(p.id).delete();}catch(e){}}
-}
-async function saveSettings(){
-  lsSave();
-  if(db&&uid){try{await col().doc("settings").set({kind:"settings",brand:S.settings.brand,off:S.settings.off,extra:S.settings.extra});}catch(e){}}
-}
+async function deleteProject(p){S.projects=S.projects.filter(x=>x.id!==p.id);lsSave();if(db&&uid){try{await col().doc(p.id).delete();}catch(e){}}}
+async function saveSettings(){lsSave();if(db&&uid){try{await col().doc("settings").set({kind:"settings",brand:S.settings.brand,staff:staff(),leaderRule:S.settings.leaderRule||""});}catch(e){}}}
+async function saveAccount(a){if(!(db&&uid))return false;try{await col().doc(a.id).set({kind:"account",site:a.site,login:a.login,password:a.password,memo:a.memo,createdAt:a.createdAt});return true;}catch(e){return false;}}
+async function deleteAccount(a){S.accounts=S.accounts.filter(x=>x.id!==a.id);if(db&&uid){try{await col().doc(a.id).delete();}catch(e){}}}
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function inline(s){return s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");}
 function md(src){
-  const lines=esc(src).split("\n"); let out=[], list=null;
+  const lines=esc(src).split("\n");let out=[],list=null;
   const close=()=>{if(list){out.push("</"+list+">");list=null;}};
-  for(const raw of lines){
-    const l=raw.trimEnd();
-    let m;
+  for(const raw of lines){const l=raw.trimEnd();let m;
     if(/^\s*(---|\*\*\*)\s*$/.test(l)){close();out.push("<hr>");continue;}
     if((m=l.match(/^#{1,6}\s+(.*)/))){close();out.push("<h4>"+inline(m[1])+"</h4>");continue;}
     if((m=l.match(/^\s*[-*•]\s+(.*)/))){if(list!=="ul"){close();out.push("<ul>");list="ul";}out.push("<li>"+inline(m[1])+"</li>");continue;}
     if((m=l.match(/^\s*\d+[.)]\s+(.*)/))){if(list!=="ol"){close();out.push("<ol>");list="ol";}out.push("<li>"+inline(m[1])+"</li>");continue;}
     if(l.trim()===""){close();continue;}
-    if(/^\|.*\|$/.test(l.trim())){ if(/^\|[\s:|-]+\|$/.test(l.trim()))continue; close(); out.push("<p>"+inline(l.trim().slice(1,-1).split("|").map(c=>c.trim()).join(" · "))+"</p>"); continue;}
-    close(); out.push("<p>"+inline(l)+"</p>");
-  }
-  close(); return out.join("");
+    if(/^\|.*\|$/.test(l.trim())){if(/^\|[\s:|-]+\|$/.test(l.trim()))continue;close();out.push("<p>"+inline(l.trim().slice(1,-1).split("|").map(c=>c.trim()).join(" · "))+"</p>");continue;}
+    close();out.push("<p>"+inline(l)+"</p>");}
+  close();return out.join("");
 }
-function when(t){const d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"일";}
-function uidGen(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-function activeTeam(){return TEAM.filter(m=>m.id!=="pm"&&!S.settings.off[m.id]);}
+function when(t){const d=new Date(t);return(d.getMonth()+1)+"월 "+d.getDate()+"일";}
+function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function member(id){return id==="pm"?LEADER:staff().find(s=>s.id===id);}
+function working(){return staff().filter(s=>s.on);}
+function subOf(m){return m.id==="pm"?"팀장":(m.engine+" · "+(m.role||"미정"));}
+function colorOf(m){return m.id==="pm"?LEADER.color:engineColor(m.engine);}
 function brandText(){
-  const b=S.settings.brand||{}; const parts=[];
-  if(b.name)parts.push("브랜드/회사: "+b.name);
-  if(b.product)parts.push("제품·서비스: "+b.product);
-  if(b.target)parts.push("주요 고객: "+b.target);
-  if(b.tone)parts.push("말투·톤: "+b.tone);
-  if(b.channels)parts.push("운영 채널: "+b.channels);
-  if(b.notes)parts.push("기타 참고: "+b.notes);
+  const b=S.settings.brand||{},parts=[];
+  [["name","브랜드/회사"],["product","제품·서비스"],["target","주요 고객"],["tone","말투·톤"],["channels","운영 채널"],["notes","기타 참고"]].forEach(([k,l])=>{if(b[k])parts.push(l+": "+b[k]);});
+  if(S.accounts.length)parts.push("사용 중인 계정(비밀번호는 공유하지 않음): "+S.accounts.map(a=>a.site+" "+a.login).join(", "));
   return parts.length?parts.join("\n"):"(브랜드 정보 미입력. 일반적인 가정으로 작업하고 가정한 내용을 밝힐 것)";
 }
 function persona(m){
-  const extra=S.settings.extra[m.id]?("\n대표가 정한 추가 업무 규칙: "+S.settings.extra[m.id]):"";
-  return m.prompt+extra+"\n\n항상 한국어로, 바로 쓸 수 있는 결과물 위주로 답합니다. 인사말·자기소개 없이 본론만. 마크다운(#### 제목, - 목록, **굵게**)만 사용하고 표는 쓰지 않습니다.";
+  const base=m.id==="pm"?LEADER.prompt+(S.settings.leaderRule?"\n대표가 정한 팀장 규칙: "+S.settings.leaderRule:"")
+    :"당신은 마케팅 회사의 "+(m.role&&m.role!=="미정"?m.role:"팀원")+" "+m.name+"입니다."+(m.prompt?"\n업무 방식: "+m.prompt:"");
+  return base+"\n\n항상 한국어로, 바로 쓸 수 있는 결과물 위주로 답합니다. 인사말·자기소개 없이 본론만. 마크다운(#### 제목, - 목록, **굵게**)만 사용하고 표는 쓰지 않습니다.";
 }
 function thread(p,max){
-  let s=p.messages.map(x=>{const n=x.who==="me"?"대표":(byId[x.who]?byId[x.who].name+"("+byId[x.who].role+")":x.who);return "["+n+"]\n"+x.text;}).join("\n\n");
-  if(s.length>max)s="…(앞부분 생략)\n"+s.slice(-max);
-  return s;
+  let s=p.messages.map(x=>"["+(x.who==="me"?"대표":(x.name||x.who))+"]\n"+x.text).join("\n\n");
+  if(s.length>max)s="…(앞부분 생략)\n"+s.slice(-max);return s;
+}
+function copyText(text,btn,fallbackEl){
+  const done=()=>{const t=btn.textContent;btn.textContent="복사됨";setTimeout(()=>btn.textContent=t,1500);};
+  const fb=()=>{if(fallbackEl){const r=document.createRange();r.selectNodeContents(fallbackEl);const s=getSelection();s.removeAllRanges();s.addRange(r);}btn.textContent="선택됨, 길게 눌러 복사";};
+  try{navigator.clipboard.writeText(text).then(done).catch(fb);}catch(e){fb();}
 }
 
 /* ---------- rendering ---------- */
 function setTop(html){$("#topbar").innerHTML=html;}
+function standardTop(sub){setTop('<div class="logo">AI</div><div class="grow"><h1>나의 AI 마케팅 회사</h1><small></small></div>');$("#topbar small").textContent=sub;}
 function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
-  if(S.tab==="work") S.open?renderProject():renderWork();
-  else if(S.tab==="team") renderTeam();
+  if(S.tab==="work")S.open?renderProject():renderWork();
+  else if(S.tab==="team")S.edit?renderEdit():renderTeam();
+  else if(S.tab==="acct")renderAccounts();
   else renderBrand();
 }
-function standardTop(sub){setTop('<div class="logo">AI</div><div class="grow"><h1>나의 AI 마케팅 회사</h1><small>'+esc(sub)+'</small></div>');}
 
 function renderWork(){
-  standardTop("직원 "+(activeTeam().length+1)+"명 근무 중");
+  standardTop("대표 1명 · 팀장 1명 · 직원 "+working().length+"명 근무 중");
   const v=$("#view");
   const list=S.projects.length?S.projects:[EXAMPLE];
   v.innerHTML=`
-   <section class="card" style="display:flex;flex-direction:column;gap:10px">
-     <div class="label">새 업무 지시</div>
+   <section class="card stack">
+     <div class="label">대표 지시</div>
      <textarea id="brief" rows="3" placeholder="예: 이번 주 인스타 릴스 3개 기획해줘. 신메뉴 딸기라떼 홍보용."></textarea>
      <div class="chips" id="quick"></div>
-     <button class="btn" id="go">팀에게 지시하기</button>
-     ${sample===null&&S.loaded?'<div class="notice warn">이 화면에서는 AI 직원을 부를 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.</div>':''}
+     <button class="btn" id="go">팀장에게 지시하기</button>
+     ${sample===null&&S.loaded?'<div class="notice warn">이 화면에서는 AI 팀장을 부를 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.</div>':''}
    </section>
    <div class="label">업무 목록</div>
-   <div class="plist" id="plist"></div>`;
-  const quick=["쇼츠 대본 3개","인스타 게시글 1주치","광고 문구 10개","신제품 런칭 계획"];
-  const q=$("#quick");
-  quick.forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>{$("#brief").value=t+" 만들어줘. ";$("#brief").focus();};q.appendChild(b);});
-  const pl=$("#plist");
+   <div class="stack" id="plist"></div>`;
+  ["쇼츠 대본 3개","인스타 게시글 1주치","광고 문구 10개","신제품 런칭 계획"].forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>{$("#brief").value=t+" 만들어줘. ";$("#brief").focus();};$("#quick").appendChild(b);});
   list.slice().sort((a,b)=>b.createdAt-a.createdAt).forEach(p=>{
-    const b=document.createElement("button"); b.className="pitem";
-    const st=p.example?'<span class="status ex">예시</span>':p.status==="running"?'<span class="status run">진행 중</span>':'<span class="status">완료</span>';
+    const b=document.createElement("button");b.className="pitem";
+    const waiting=p.queue&&p.queue.length&&!isAutoId(p.queue[0].id);
+    const st=p.example?'<span class="status ex">예시</span>':waiting?'<span class="status run">결과 대기</span>':p.status==="running"?'<span class="status run">진행 중</span>':'<span class="status">완료</span>';
     b.innerHTML='<div class="grow"><h3></h3><p></p></div>'+st;
-    b.querySelector("h3").textContent=p.title; b.querySelector("p").textContent=when(p.createdAt)+" · "+p.brief;
+    b.querySelector("h3").textContent=p.title;b.querySelector("p").textContent=when(p.createdAt)+" · "+p.brief;
     b.onclick=()=>{S.open=p.id;render();window.scrollTo(0,0);};
-    pl.appendChild(b);
+    $("#plist").appendChild(b);
   });
-  $("#go").onclick=startProject;
+  $("#go").onclick=startProject;syncBusy();
 }
+function isAutoId(id){const m=member(id);return !m||isAuto(m);}
 
 function findOpen(){return S.open==="example"?EXAMPLE:S.projects.find(p=>p.id===S.open);}
 function renderProject(){
-  const p=findOpen(); if(!p){S.open=null;return renderWork();}
-  setTop('<button class="back" id="back" aria-label="뒤로">‹</button><div class="grow"><h1></h1><small></small></div>'+(p.example?'':'<button class="btn ghost sm" id="del">삭제</button>'));
+  const p=findOpen();if(!p){S.open=null;return renderWork();}
+  setTop('<button class="back" id="back" aria-label="뒤로">‹</button><div class="grow"><h1></h1><small></small></div>'+(p.example?'':'<button class="btn line sm" id="del">삭제</button>'));
   $("#topbar h1").textContent=p.title;
   $("#topbar small").textContent=p.example?"예시 업무 · 실제 결과가 아니에요":(p.status==="running"?"팀이 작업 중…":"완료 · "+when(p.createdAt));
   $("#back").onclick=()=>{S.open=null;render();};
-  if($("#del")) $("#del").onclick=()=>{
-    const b=$("#del"); if(b.dataset.sure){deleteProject(p);S.open=null;render();} else {b.dataset.sure="1";b.textContent="정말 삭제";}
-  };
-  const v=$("#view"); v.innerHTML='<div id="feed" style="display:flex;flex-direction:column;gap:14px"></div>';
-  const feed=$("#feed");
-  p.messages.forEach(m=>feed.appendChild(msgEl(m)));
-  if(!p.example){
-    const c=document.createElement("div"); c.className="compose";
-    c.innerHTML='<div class="chips" id="to"></div><div class="row"><textarea id="reply" class="grow" rows="2" placeholder="피드백이나 추가 지시를 쓰세요"></textarea></div><div class="row"><button class="btn sm" id="send">보내기</button><button class="btn ghost sm" id="stop" hidden>멈추기</button><span class="typing" id="typing"></span></div>';
-    v.appendChild(c);
-    const to=$("#to"); let target="pm";
-    [byId.pm,...activeTeam()].forEach(m=>{const b=document.createElement("button");b.className="chip";b.textContent=m.name;b.setAttribute("aria-pressed",m.id===target?"true":"false");b.onclick=()=>{target=m.id;to.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");};to.appendChild(b);});
-    $("#send").onclick=()=>followUp(p,target);
-    $("#stop").onclick=()=>{if(ctl)ctl.abort();};
-    syncBusy();
-  }
+  if($("#del"))$("#del").onclick=()=>{const b=$("#del");if(b.dataset.sure){deleteProject(p);S.open=null;render();}else{b.dataset.sure="1";b.textContent="정말 삭제";}};
+  const v=$("#view");v.innerHTML='<div id="feed" class="stack" style="gap:14px"></div>';
+  p.messages.forEach(m=>$("#feed").appendChild(msgEl(m)));
+  if(p.example)return;
+  const head=p.queue&&p.queue[0];
+  if(head&&!isAutoId(head.id)&&!S.busy){v.appendChild(handoffEl(p,head));return;}
+  const c=document.createElement("div");c.className="compose";
+  c.innerHTML='<div class="chips" id="to"></div><textarea id="reply" rows="2" placeholder="피드백이나 추가 지시를 쓰세요"></textarea><div class="row"><button class="btn sm" id="send">보내기</button><button class="btn ghost sm" id="stop" hidden>멈추기</button></div>';
+  v.appendChild(c);
+  let target="pm";
+  [LEADER,...working()].forEach(m=>{const b=document.createElement("button");b.className="chip";b.textContent=m.name;b.setAttribute("aria-pressed",m.id===target?"true":"false");b.onclick=()=>{target=m.id;$("#to").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");};$("#to").appendChild(b);});
+  $("#send").onclick=()=>followUp(p,target);
+  $("#stop").onclick=()=>{if(ctl)ctl.abort();};
+  syncBusy();
 }
 function msgEl(m){
   const el=document.createElement("div");
-  if(m.who==="me"){
-    el.className="msg me";
-    el.innerHTML='<div class="bubble"><div class="who">대표 <span>나</span></div><div class="body"></div></div>';
-    el.querySelector(".body").textContent=m.text;
-    return el;
-  }
-  const t=byId[m.who]||{name:"시스템",role:"",color:"#777"};
+  if(m.who==="me"){el.className="msg me";el.innerHTML='<div class="bubble"><div class="who">대표</div><div class="body"></div></div>';el.querySelector(".body").textContent=m.text;return el;}
   el.className="msg";
   el.innerHTML='<div class="av"></div><div class="bubble"><div class="who"></div><div class="body"></div><div class="tools"><button type="button">복사</button></div></div>';
-  el.querySelector(".av").style.background=t.color; el.querySelector(".av").textContent=t.name.slice(0,1);
-  const w=el.querySelector(".who"); w.textContent=t.name+" "; const sp=document.createElement("span"); sp.textContent=t.role; w.appendChild(sp);
+  const av=el.querySelector(".av");av.style.background=m.color||"#5B6B77";av.textContent=(m.name||"?").slice(0,1);
+  const w=el.querySelector(".who");w.textContent=(m.name||"")+" ";const sp=document.createElement("span");sp.textContent=m.sub||"";w.appendChild(sp);
   el.querySelector(".body").innerHTML=m.text?md(m.text):'<span class="typing">작성 중…</span>';
-  const cb=el.querySelector(".tools button");
-  cb.onclick=()=>{navigator.clipboard.writeText(m.text||"").then(()=>{cb.textContent="복사됨";setTimeout(()=>cb.textContent="복사",1500);}).catch(()=>{const r=document.createRange();r.selectNodeContents(el.querySelector(".body"));const s=getSelection();s.removeAllRanges();s.addRange(r);cb.textContent="길게 눌러 복사";});};
-  el._body=el.querySelector(".body"); el._msg=m;
-  return el;
+  const cb=el.querySelector(".tools button");cb.onclick=()=>copyText(m.text||"",cb,el.querySelector(".body"));
+  el._body=el.querySelector(".body");el._msg=m;return el;
+}
+function brief4External(p,item){
+  const m=member(item.id);
+  return "[업무 지시서]\n받는 사람: "+m.name+" ("+(m.role||"미정")+")\n보낸 사람: 한팀장\n\n[회사 정보]\n"+brandText()+
+    "\n\n[대표의 원래 지시]\n"+p.brief+"\n\n[지금까지 팀 작업]\n"+thread(p,6000)+
+    "\n\n[당신의 업무]\n"+item.task+(m.prompt?"\n\n[업무 방식]\n"+m.prompt:"")+"\n\n결과물만 한국어로 작성해 주세요.";
+}
+function handoffEl(p,item){
+  const m=member(item.id),text=brief4External(p,item);
+  const d=document.createElement("section");d.className="handoff";
+  d.innerHTML='<div class="row"><span class="tag"></span><h3 class="grow"></h3></div><p style="margin:0;font-size:13.5px">아래 지시서를 복사해서 <b></b> 앱에 붙여넣고, 받은 결과를 아래 칸에 붙여넣어 주세요.</p><pre></pre><button class="btn ghost sm" style="align-self:flex-start" id="cpy">지시서 복사</button><div class="field"><label for="paste"></label><textarea id="paste" rows="5" placeholder="결과를 여기에 붙여넣기"></textarea></div><div class="row"><button class="btn sm" id="done">결과 제출</button><button class="btn line sm" id="skip">이 업무 건너뛰기</button></div>';
+  d.querySelector(".tag").textContent=m.engine;d.querySelector(".tag").style.background=engineColor(m.engine);
+  d.querySelector("h3").textContent=m.name+"에게 넘길 업무";
+  d.querySelector("b").textContent=m.engine;
+  d.querySelector("pre").textContent=text;
+  d.querySelector("label").textContent=m.name+" 결과";
+  d.querySelector("#cpy").onclick=e=>copyText(text,e.currentTarget,d.querySelector("pre"));
+  d.querySelector("#done").onclick=async()=>{
+    const t=d.querySelector("#paste").value.trim();if(!t){d.querySelector("#paste").focus();return;}
+    p.messages.push({who:m.id,name:m.name,sub:subOf(m),color:colorOf(m),text:t});p.queue.shift();await saveProject(p);runQueue(p);
+  };
+  d.querySelector("#skip").onclick=async()=>{p.messages.push({who:"me",text:"("+m.name+" 업무는 건너뜀)"});p.queue.shift();await saveProject(p);runQueue(p);};
+  return d;
 }
 
 function renderTeam(){
-  standardTop("직원 관리");
+  standardTop("직원 "+staff().length+"명 · 근무 중 "+working().length+"명");
   const v=$("#view");
-  v.innerHTML='<div class="notice">끄면 그 직원은 업무 배정에서 빠져요. "추가 규칙"에 쓴 내용은 그 직원이 매번 지켜요.</div><div id="tl" style="display:flex;flex-direction:column;gap:10px"></div>';
-  const tl=$("#tl");
-  TEAM.forEach(m=>{
-    const c=document.createElement("div"); c.className="card";
-    c.innerHTML='<div class="member"><div class="av"></div><div class="grow"><h3></h3><p></p></div>'+(m.id==="pm"?'':'<button class="switch" role="switch"></button>')+'</div><details><summary>추가 규칙</summary><div class="field" style="margin-top:8px"><textarea rows="2"></textarea><button class="btn ghost sm" style="align-self:flex-start">저장</button></div></details>';
-    c.querySelector(".av").style.background=m.color; c.querySelector(".av").textContent=m.name.slice(0,1);
-    c.querySelector("h3").textContent=m.name+" · "+m.role; c.querySelector("p").textContent=m.desc;
-    const sw=c.querySelector(".switch");
-    if(sw){sw.id="sw-"+m.id;sw.setAttribute("aria-label",m.name+" 근무");sw.setAttribute("aria-checked",S.settings.off[m.id]?"false":"true");
-      sw.onclick=()=>{S.settings.off[m.id]=!S.settings.off[m.id];sw.setAttribute("aria-checked",S.settings.off[m.id]?"false":"true");saveSettings();};}
-    const ta=c.querySelector("textarea"); ta.id="ex-"+m.id; ta.value=S.settings.extra[m.id]||""; ta.placeholder="예: 반말 금지, 이모지 쓰지 말 것";
-    const sb=c.querySelector(".field button"); sb.onclick=()=>{S.settings.extra[m.id]=ta.value.trim();saveSettings();sb.textContent="저장됨";setTimeout(()=>sb.textContent="저장",1500);};
-    tl.appendChild(c);
+  v.innerHTML='<div class="notice"><b>Claude</b> 직원은 앱에서 바로 일해요. <b>피클·키링·부이·큐이·하크</b> 같은 다른 AI 직원은 팀장이 지시서를 만들어 주면 대표님이 그 앱에 전달하고 결과를 붙여넣어 주세요.</div><button class="btn" id="add">직원 추가</button><button class="member" id="leader"></button><div class="stack" id="tl"></div>';
+  const ld=$("#leader");ld.innerHTML='<div class="av"></div><div class="grow"><h3>한팀장</h3><p>팀장 · 업무 배분과 최종 보고</p></div><span class="tag">팀장</span>';
+  ld.querySelector(".av").style.background=LEADER.color;ld.querySelector(".av").textContent="한";ld.querySelector(".tag").style.background=LEADER.color;
+  ld.onclick=()=>{S.edit="pm";render();window.scrollTo(0,0);};
+  const groups={};staff().forEach(s=>{(groups[s.engine]=groups[s.engine]||[]).push(s);});
+  Object.keys(groups).forEach(eng=>{
+    const g=document.createElement("div");g.className="group";
+    const h=document.createElement("div");h.className="label";h.textContent=eng+" · "+groups[eng].length+"명";g.appendChild(h);
+    groups[eng].forEach(s=>{
+      const b=document.createElement("button");b.className="member"+(s.on?"":" off");
+      b.innerHTML='<div class="av"></div><div class="grow"><h3></h3><p></p></div><span class="tag"></span>';
+      b.querySelector(".av").style.background=engineColor(s.engine);b.querySelector(".av").textContent=s.name.slice(0,1);
+      b.querySelector("h3").textContent=s.name;b.querySelector("p").textContent=(s.role||"미정")+(s.on?"":" · 휴무");
+      const tg=b.querySelector(".tag");tg.textContent=isAuto(s)?"자동":"지시서";tg.style.background=engineColor(s.engine);
+      b.onclick=()=>{S.edit=s.id;render();window.scrollTo(0,0);};
+      g.appendChild(b);
+    });
+    $("#tl").appendChild(g);
   });
+  $("#add").onclick=()=>{S.edit="new";render();window.scrollTo(0,0);};
+}
+function renderEdit(){
+  const isNew=S.edit==="new",isLeader=S.edit==="pm";
+  setTop('<button class="back" id="back" aria-label="뒤로">‹</button><div class="grow"><h1></h1><small></small></div>');
+  $("#back").onclick=()=>{S.edit=null;render();};
+  const v=$("#view");
+  if(isLeader){
+    $("#topbar h1").textContent="한팀장";$("#topbar small").textContent="팀장은 Claude가 맡아요";
+    v.innerHTML='<form class="card stack" id="ef"><div class="field"><label for="lr">팀장 운영 규칙</label><textarea id="lr" rows="4" placeholder="예: 쇼츠 대본은 피클에게 먼저 맡겨. 광고 관련은 강퍼포에게."></textarea><small>팀장이 업무를 나눌 때마다 이 규칙을 지켜요.</small></div><button class="btn" type="submit">저장</button></form>';
+    $("#lr").value=S.settings.leaderRule||"";
+    $("#ef").onsubmit=e=>{e.preventDefault();S.settings.leaderRule=$("#lr").value.trim();saveSettings();S.edit=null;render();};
+    return;
+  }
+  const s=isNew?{id:newId("s"),name:"",role:"",engine:"피클",prompt:"",on:true}:member(S.edit);
+  if(!s){S.edit=null;return render();}
+  $("#topbar h1").textContent=isNew?"새 직원":s.name;$("#topbar small").textContent=isNew?"직원 정보를 입력하세요":"직원 정보 수정";
+  const engines=Array.from(new Set(["Claude","피클","키링","부이","큐이","하크",...staff().map(x=>x.engine)]));
+  v.innerHTML=`<form class="card stack" id="ef">
+    <div class="field"><label for="e-name">이름</label><input type="text" id="e-name" placeholder="예: 피클5" required></div>
+    <div class="field"><label for="e-engine">어떤 AI인가요</label><select id="e-engine"></select></div>
+    <div class="field" id="e-otherbox" hidden><label for="e-other">AI 이름 직접 입력</label><input type="text" id="e-other" placeholder="예: 제미나이"></div>
+    <div class="field"><label for="e-role">담당 업무</label><input type="text" id="e-role" placeholder="예: 쇼츠 대본, 사진 검수, 블로그 글"><small>비워 두면 팀장이 상황에 맞게 일을 줘요.</small></div>
+    <div class="field"><label for="e-prompt">업무 방식·규칙</label><textarea id="e-prompt" rows="3" placeholder="예: 반말 금지, 대본은 30초 이내"></textarea></div>
+    <div class="row"><label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="e-on"> 근무 중</label></div>
+    <button class="btn" type="submit">${isNew?"직원 추가":"저장"}</button>
+    ${isNew?'':'<button class="btn danger" type="button" id="e-del">이 직원 내보내기</button>'}
+  </form>`;
+  const sel=$("#e-engine");
+  [...engines,"직접 입력"].forEach(e=>{const o=document.createElement("option");o.value=e;o.textContent=e==="Claude"?"Claude (앱에서 자동으로 일함)":e;sel.appendChild(o);});
+  sel.value=s.engine;sel.onchange=()=>{$("#e-otherbox").hidden=sel.value!=="직접 입력";};
+  $("#e-name").value=s.name;$("#e-role").value=s.role==="미정"?"":s.role;$("#e-prompt").value=s.prompt||"";$("#e-on").checked=!!s.on;
+  $("#ef").onsubmit=e=>{e.preventDefault();
+    let eng=sel.value==="직접 입력"?$("#e-other").value.trim():sel.value;if(!eng)eng="기타";
+    const name=$("#e-name").value.trim();if(!name)return;
+    Object.assign(s,{name,engine:eng,role:$("#e-role").value.trim()||"미정",prompt:$("#e-prompt").value.trim(),on:$("#e-on").checked});
+    if(isNew)staff().push(s);saveSettings();S.edit=null;render();};
+  if($("#e-del"))$("#e-del").onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){S.settings.staff=staff().filter(x=>x.id!==s.id);saveSettings();S.edit=null;render();}else{b.dataset.sure="1";b.textContent="정말 내보낼까요? 한 번 더 누르세요";}};
+}
+
+function renderAccounts(){
+  standardTop("계정 "+S.accounts.length+"개");
+  const v=$("#view");
+  const canSave=!!(db&&uid);
+  v.innerHTML=`<div class="notice warn">대표님 계정에만 저장되고 다른 사람은 볼 수 없어요. 다만 암호화되지는 않아요. 비밀번호는 AI 직원에게 보내지 않고, 사이트와 아이디만 직원들이 참고해요.</div>
+   ${canSave?'':'<div class="notice warn">지금은 저장소에 연결되지 않아 계정을 저장할 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.</div>'}
+   <form class="card stack" id="af">
+     <div class="label" id="af-title">계정 추가</div>
+     <div class="field"><label for="a-site">사이트·채널</label><input type="text" id="a-site" placeholder="예: 유튜브 동물 비밀노트" required></div>
+     <div class="field"><label for="a-login">아이디</label><input type="text" id="a-login" autocomplete="off" placeholder="아이디 또는 이메일"></div>
+     <div class="field"><label for="a-pw">비밀번호</label><input type="password" id="a-pw" autocomplete="new-password"></div>
+     <div class="field"><label for="a-memo">메모</label><input type="text" id="a-memo" placeholder="예: 2단계 인증은 대표 폰"></div>
+     <div class="row"><button class="btn" type="submit" ${canSave?'':'disabled'}>저장</button><button class="btn line" type="button" id="a-cancel" hidden>취소</button></div>
+   </form>
+   <div class="stack" id="al"></div>`;
+  const ed=S.acctEdit&&S.accounts.find(a=>a.id===S.acctEdit);
+  if(ed){$("#af-title").textContent="계정 수정";$("#a-site").value=ed.site;$("#a-login").value=ed.login;$("#a-pw").value=ed.password;$("#a-memo").value=ed.memo;$("#a-cancel").hidden=false;}
+  $("#a-cancel").onclick=()=>{S.acctEdit=null;render();};
+  $("#af").onsubmit=async e=>{e.preventDefault();
+    const a=ed||{id:newId("a"),createdAt:Date.now()};
+    Object.assign(a,{site:$("#a-site").value.trim(),login:$("#a-login").value.trim(),password:$("#a-pw").value,memo:$("#a-memo").value.trim()});
+    if(!a.site)return;
+    const ok=await saveAccount(a);
+    if(ok){if(!ed)S.accounts.push(a);S.acctEdit=null;render();}
+    else{const n=document.createElement("div");n.className="notice warn";n.textContent="저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.";$("#af").appendChild(n);}
+  };
+  S.accounts.slice().sort((a,b)=>a.site.localeCompare(b.site,"ko")).forEach(a=>{
+    const c=document.createElement("div");c.className="card acct";
+    c.innerHTML='<div class="row"><h3 class="grow" style="margin:0;font-size:15px"></h3><button class="btn line sm" data-k="edit">수정</button><button class="btn line sm" data-k="del">삭제</button></div><div class="kv"><b>아이디</b><span data-v="id"></span><button class="btn ghost sm" data-k="cid">복사</button></div><div class="kv"><b>비밀번호</b><span data-v="pw">••••••••</span><button class="btn ghost sm" data-k="show">보기</button><button class="btn ghost sm" data-k="cpw">복사</button></div><p class="typing" style="margin:0"></p>';
+    c.querySelector("h3").textContent=a.site;c.querySelector('[data-v="id"]').textContent=a.login||"-";c.querySelector("p").textContent=a.memo||"";
+    const pw=c.querySelector('[data-v="pw"]');
+    c.querySelector('[data-k="show"]').onclick=e=>{const shown=e.currentTarget.textContent==="숨기기";pw.textContent=shown?"••••••••":(a.password||"-");e.currentTarget.textContent=shown?"보기":"숨기기";};
+    c.querySelector('[data-k="cid"]').onclick=e=>copyText(a.login||"",e.currentTarget,c.querySelector('[data-v="id"]'));
+    c.querySelector('[data-k="cpw"]').onclick=e=>copyText(a.password||"",e.currentTarget,null);
+    c.querySelector('[data-k="edit"]').onclick=()=>{S.acctEdit=a.id;render();window.scrollTo(0,0);};
+    c.querySelector('[data-k="del"]').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){deleteAccount(a);render();}else{b.dataset.sure="1";b.textContent="정말 삭제";}};
+    $("#al").appendChild(c);
+  });
+  if(!S.accounts.length){const e=document.createElement("p");e.className="typing";e.style.textAlign="center";e.textContent="아직 저장된 계정이 없어요. 위에서 첫 계정을 추가하세요.";$("#al").appendChild(e);}
 }
 
 function renderBrand(){
@@ -314,60 +412,44 @@ function renderBrand(){
   const b=S.settings.brand||{};
   const F=[["name","브랜드·회사 이름","예: 동물 비밀노트"],["product","제품·서비스","예: 동물 습성을 알려주는 유튜브 쇼츠 채널"],["target","주요 고객","예: 동물 좋아하는 10~30대"],["tone","말투·톤","예: 친근하고 호기심을 자극하는 말투"],["channels","운영 채널","예: 유튜브 쇼츠, 인스타 릴스"],["notes","기타 참고","예: 경쟁 채널, 금지어, 월 광고 예산"]];
   const v=$("#view");
-  v.innerHTML='<div class="notice">여기 적어 두면 모든 직원이 업무할 때마다 참고해요. 한 번만 채워 두세요.</div><form class="card" id="bf" style="display:flex;flex-direction:column;gap:12px"></form>';
-  const f=$("#bf");
-  F.forEach(([k,l,ph])=>{const d=document.createElement("div");d.className="field";d.innerHTML='<label></label><textarea rows="2"></textarea>';d.querySelector("label").textContent=l;d.querySelector("label").htmlFor="b-"+k;const t=d.querySelector("textarea");t.id="b-"+k;t.placeholder=ph;t.value=b[k]||"";f.appendChild(d);});
-  const btn=document.createElement("button");btn.className="btn";btn.type="submit";btn.textContent="저장";f.appendChild(btn);
-  f.onsubmit=e=>{e.preventDefault();F.forEach(([k])=>{S.settings.brand[k]=$("#b-"+k).value.trim();});saveSettings();btn.textContent="저장됨";setTimeout(()=>btn.textContent="저장",1500);};
+  v.innerHTML='<div class="notice">여기 적어 두면 팀장과 모든 직원이 업무할 때마다 참고해요. 한 번만 채워 두세요.</div><form class="card stack" id="bf"></form>';
+  F.forEach(([k,l,ph])=>{const d=document.createElement("div");d.className="field";d.innerHTML='<label></label><textarea rows="2"></textarea>';d.querySelector("label").textContent=l;d.querySelector("label").htmlFor="b-"+k;const t=d.querySelector("textarea");t.id="b-"+k;t.placeholder=ph;t.value=b[k]||"";$("#bf").appendChild(d);});
+  const btn=document.createElement("button");btn.className="btn";btn.type="submit";btn.textContent="저장";$("#bf").appendChild(btn);
+  $("#bf").onsubmit=e=>{e.preventDefault();F.forEach(([k])=>{S.settings.brand[k]=$("#b-"+k).value.trim();});saveSettings();btn.textContent="저장됨";setTimeout(()=>btn.textContent="저장",1500);};
 }
 
 /* ---------- AI work ---------- */
-function syncBusy(){
-  const s=$("#send"),st=$("#stop"); if(s){s.disabled=S.busy;} if(st){st.hidden=!S.busy;}
-  const g=$("#go"); if(g) g.disabled=S.busy;
-}
-function errText(e){
-  const c=e&&e.code;
-  if(c==="cancelled")return "(대표님이 멈췄어요)";
-  if(c==="not_granted")return "(AI 사용이 허용되지 않았어요. 화면 위 권한 안내에서 허용해 주세요.)";
-  if(c==="rate_limited")return "(요청이 많아 잠시 쉬어야 해요. 1~2분 뒤 다시 보내 주세요.)";
-  return "(작업 중 문제가 생겼어요: "+(e&&e.message?e.message:"알 수 없는 오류")+")";
-}
-function liveBubble(p,who){
-  const m={who,text:""}; p.messages.push(m);
-  let el=null;
-  if(S.open===p.id){const f=$("#feed"); if(f){el=msgEl(m);f.appendChild(el);el.scrollIntoView({block:"end",behavior:"smooth"});}}
-  return {m, update(t){m.text=t; if(el&&el.isConnected){el._body.innerHTML=md(t);} else if(S.open===p.id){const f=$("#feed");}}};
-}
-async function ask(p,who,prompt){
-  const lb=liveBubble(p,who); if(S.open===p.id) render();
+function syncBusy(){const s=$("#send"),st=$("#stop"),g=$("#go");if(s)s.disabled=S.busy;if(st)st.hidden=!S.busy;if(g)g.disabled=S.busy;}
+function errText(e){const c=e&&e.code;
+  if(c==="cancelled")return"(대표님이 멈췄어요)";
+  if(c==="not_granted")return"(AI 사용이 허용되지 않았어요. 권한 안내에서 허용해 주세요.)";
+  if(c==="rate_limited")return"(요청이 많아 잠시 쉬어야 해요. 1~2분 뒤 다시 보내 주세요.)";
+  return"(작업 중 문제가 생겼어요: "+(e&&e.message?e.message:"알 수 없는 오류")+")";}
+function pushFrom(p,m,text){const msg={who:m.id,name:m.name,sub:subOf(m),color:colorOf(m),text};p.messages.push(msg);return msg;}
+async function ask(p,m,prompt){
+  const msg=pushFrom(p,m,"");if(S.open===p.id)render();
   const node=()=>{const els=document.querySelectorAll("#feed .msg");return els[els.length-1];};
-  ctl=new AbortController();
-  try{
-    const r=await sample(prompt,{cache:false,signal:ctl.signal,onText:({text})=>{lb.m.text=text;const n=node();if(n&&n._msg===lb.m){n._body.innerHTML=md(text);}}});
-    lb.m.text=r.text+(r.truncated?"\n\n(분량이 길어 여기서 끊겼어요. \"이어서 써줘\"라고 보내 주세요.)":"");
-  }catch(e){ lb.m.text=(lb.m.text?lb.m.text+"\n\n":"")+errText(e); if(e&&e.code==="cancelled"){throw e;} }
-  if(S.open===p.id) render();
-  await saveProject(p);
-  return lb.m.text;
+  const n0=node();if(n0)n0.scrollIntoView({block:"end",behavior:"smooth"});
+  ctl=new AbortController();let stopped=false;
+  try{const r=await sample(prompt,{cache:false,signal:ctl.signal,onText:({text})=>{msg.text=text;const n=node();if(n&&n._msg===msg)n._body.innerHTML=md(text);}});
+    msg.text=r.text+(r.truncated?"\n\n(분량이 길어 여기서 끊겼어요. \"이어서 써줘\"라고 보내 주세요.)":"");}
+  catch(e){msg.text=(msg.text?msg.text+"\n\n":"")+errText(e);if(e&&e.code==="cancelled")stopped=true;}
+  await saveProject(p);if(S.open===p.id)render();
+  if(stopped)throw{code:"cancelled"};
+  return msg.text;
 }
 
 async function startProject(){
-  const brief=($("#brief").value||"").trim();
-  if(!brief){$("#brief").focus();return;}
-  if(!sample){return;}
-  if(S.busy)return;
-  const p={id:uidGen(),title:brief.slice(0,24)+(brief.length>24?"…":""),brief,status:"running",createdAt:Date.now(),messages:[{who:"me",text:brief}]};
-  S.projects.push(p); S.open=p.id; S.busy=true; await saveProject(p); render();
+  const brief=($("#brief").value||"").trim();if(!brief){$("#brief").focus();return;}
+  if(!sample||S.busy)return;
+  const p={id:newId("p"),title:brief.slice(0,24)+(brief.length>24?"…":""),brief,status:"running",createdAt:Date.now(),messages:[{who:"me",text:brief}],queue:[],needFinal:true};
+  S.projects.push(p);S.open=p.id;S.busy=true;await saveProject(p);render();
+  const team=working();
+  const roster=team.map(m=>"- "+m.id+": "+m.name+" ["+m.engine+", "+(isAuto(m)?"즉시 작업":"대표가 지시서를 전달")+"] 담당: "+(m.role||"미정")+(m.prompt?" / "+m.prompt:"")).join("\n");
+  const msg=pushFrom(p,LEADER,"업무를 나누고 있어요…");render();
+  let plan=null;ctl=new AbortController();
   try{
-    const team=activeTeam();
-    const roster=team.map(m=>"- "+m.id+": "+m.name+" ("+m.role+") — "+m.desc).join("\n");
-    // 1) PM plans
-    const lb=liveBubble(p,"pm"); lb.m.text="업무를 나누고 있어요…"; render();
-    let plan;
-    ctl=new AbortController();
-    try{
-      plan=await sample.json(persona(byId.pm)+`
+    plan=await sample.json(persona(LEADER)+`
 
 [회사 정보]
 ${brandText()}
@@ -378,40 +460,52 @@ ${brief}
 [팀원 목록]
 ${roster}
 
-할 일: 이 지시를 끝내는 데 필요한 팀원만 1~4명 골라 각자 구체적인 업무를 배정하세요. 필요 없는 팀원은 넣지 마세요. 순서는 앞 사람 결과를 뒷사람이 참고할 수 있게 정하세요.
-JSON 객체 하나만 답하세요: {"title": "업무 제목(15자 이내)", "summary": "대표에게 한두 문장으로 계획 설명", "assignments": [{"id": "팀원 id", "task": "구체적 업무 지시"}]}`,{signal:ctl.signal,modelTier:"default",cache:false});
-    }catch(e){ lb.m.text=errText(e); throw e; }
-    const asg=(plan&&Array.isArray(plan.assignments)?plan.assignments:[]).filter(a=>byId[a.id]&&a.id!=="pm"&&!S.settings.off[a.id]).slice(0,5);
-    if(plan&&plan.title) p.title=String(plan.title).slice(0,30);
-    lb.m.text=(plan&&plan.summary?String(plan.summary)+"\n\n":"")+"**업무 배정**\n"+(asg.length?asg.map(a=>"- "+byId[a.id].name+": "+a.task).join("\n"):"- 제가 직접 처리하겠습니다.");
-    render(); await saveProject(p);
-    // 2) members work in order
-    for(const a of asg){
-      const m=byId[a.id];
-      await ask(p,m.id,persona(m)+`
+할 일: 이 지시를 끝내는 데 필요한 팀원만 1~5명 골라 각자 구체적인 업무를 배정하세요. 담당이 "미정"인 팀원에게도 적합한 일을 줄 수 있습니다. 순서는 앞 사람 결과를 뒷사람이 참고할 수 있게 정하세요.
+JSON 객체 하나만 답하세요: {"title": "업무 제목(15자 이내)", "summary": "대표에게 한두 문장으로 계획 설명", "assignments": [{"id": "팀원 id", "task": "구체적 업무 지시"}]}`,{signal:ctl.signal,cache:false});
+  }catch(e){msg.text=errText(e);}
+  if(plan){
+    const ids=new Set(team.map(m=>m.id));
+    const asg=(Array.isArray(plan.assignments)?plan.assignments:[]).filter(a=>a&&ids.has(a.id)&&a.task).slice(0,6).map(a=>({id:a.id,task:String(a.task)}));
+    if(plan.title)p.title=String(plan.title).slice(0,30);
+    msg.text=(plan.summary?String(plan.summary)+"\n\n":"")+"**업무 배정**\n"+(asg.length?asg.map(a=>{const m=member(a.id);return"- "+m.name+(isAuto(m)?"":" ("+m.engine+", 지시서 전달)")+": "+a.task;}).join("\n"):"- 제가 직접 정리하겠습니다.");
+    p.queue=asg;
+  }else{p.needFinal=false;}
+  await saveProject(p);S.busy=false;runQueue(p);
+}
+
+async function runQueue(p){
+  if(S.busy)return;S.busy=true;p.status="running";if(S.open===p.id)render();
+  try{
+    while(p.queue&&p.queue.length){
+      const item=p.queue[0],m=member(item.id);
+      if(!m){p.queue.shift();continue;}
+      if(!isAuto(m)){S.busy=false;await saveProject(p);if(S.open===p.id)render();else render();return;}
+      await ask(p,m,persona(m)+`
 
 [회사 정보]
 ${brandText()}
 
 [대표의 원래 지시]
-${brief}
+${p.brief}
 
 [지금까지 팀 대화]
 ${thread(p,14000)}
 
-[실장이 당신에게 배정한 업무]
-${a.task}
+[${item.followup?"대표가 당신에게 보낸 요청":"팀장이 당신에게 배정한 업무"}]
+${item.task}
 
-앞 팀원 결과가 있으면 그걸 이어받아 일관되게 작업하세요. 당신 업무 결과물만 쓰세요.`);
+앞 팀원 결과가 있으면 이어받아 일관되게 작업하세요. 수정 요청이면 고친 결과물 전체를 다시 주세요. 당신 결과물만 쓰세요.`);
+      p.queue.shift();await saveProject(p);
     }
-    // 3) PM final report
-    await ask(p,"pm",persona(byId.pm)+`
+    if(p.needFinal){
+      p.needFinal=false;
+      await ask(p,LEADER,persona(LEADER)+`
 
 [회사 정보]
 ${brandText()}
 
 [대표의 지시]
-${brief}
+${p.brief}
 
 [팀 작업 내용]
 ${thread(p,24000)}
@@ -421,17 +515,18 @@ ${thread(p,24000)}
 **바로 실행할 것** (순서대로 목록)
 **대표님 결정 필요** (있으면 목록, 없으면 생략)
 팀원 결과를 그대로 반복하지 말고, 서로 맞지 않는 부분이 있으면 바로잡아 주세요.`);
-  }catch(e){ /* stopped or failed; messages already show it */ }
-  p.status="done"; S.busy=false; await saveProject(p); render();
+    }
+  }catch(e){p.queue=[];p.needFinal=false;}
+  p.status="done";S.busy=false;await saveProject(p);render();
 }
 
-async function followUp(p,target){
-  const box=$("#reply"); const t=(box.value||"").trim(); if(!t||S.busy||!sample)return;
-  p.messages.push({who:"me",text:(target!=="pm"?"@"+byId[target].name+" ":"")+t});
-  box.value=""; S.busy=true; p.status="running"; await saveProject(p); render();
-  const m=byId[target];
-  try{
-    await ask(p,target,persona(m)+`
+async function followUp(p,targetId){
+  const box=$("#reply");const t=(box.value||"").trim();if(!t||S.busy||!sample)return;
+  const m=member(targetId);
+  p.messages.push({who:"me",text:(targetId!=="pm"?"@"+m.name+" ":"")+t});box.value="";
+  if(targetId==="pm"){
+    S.busy=true;p.status="running";await saveProject(p);render();
+    try{await ask(p,LEADER,persona(LEADER)+`
 
 [회사 정보]
 ${brandText()}
@@ -439,39 +534,42 @@ ${brandText()}
 [이 업무의 지금까지 대화]
 ${thread(p,30000)}
 
-대표가 방금 당신에게 위 마지막 메시지를 보냈습니다. 그 요청에 맞춰 답하세요. 수정 요청이면 고친 결과물 전체를 다시 주세요.`);
-  }catch(e){}
-  S.busy=false; p.status="done"; await saveProject(p); render();
+대표가 방금 팀장인 당신에게 마지막 메시지를 보냈습니다. 직접 답하세요. 특정 팀원이 다시 해야 할 일이면 누구에게 무엇을 시킬지 제안하세요.`);}catch(e){}
+    S.busy=false;p.status="done";await saveProject(p);render();return;
+  }
+  p.queue=[{id:targetId,task:t,followup:true}];p.needFinal=false;await saveProject(p);runQueue(p);
 }
 
 /* ---------- boot ---------- */
-document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;if(b.dataset.tab!=="work")S.open=null;render();window.scrollTo(0,0);});
-lsLoad(); render();
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.open=null;S.edit=null;S.acctEdit=null;render();window.scrollTo(0,0);});
+lsLoad();staff();render();
 
 (async()=>{
   const c=window.claude;
-  if(!c||!c.use){S.loaded=true;sample=null;render();return;}
+  if(!c||!c.use){S.loaded=true;render();return;}
   const [smp,d,u]=await Promise.all([c.use("sample"),c.use("db"),c.use("user")]);
-  sample=smp; S.loaded=true;
+  sample=smp;S.loaded=true;
   if(d&&u){
     try{
       uid=await u.id();
       if(uid){
         db=d;
         const snap=await Promise.race([col().get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
-        const projects=[]; let settings=null;
-        snap.docs.forEach(s=>{const x=s.data();if(!x)return; if(x.kind==="settings")settings=x; else if(x.kind==="project")projects.push(Object.assign({id:s.id},x));});
-        // merge: anything only in this browser gets uploaded
+        const projects=[],accounts=[];let settings=null;
+        snap.docs.forEach(s=>{const x=s.data();if(!x)return;
+          if(x.kind==="settings")settings=x;
+          else if(x.kind==="project")projects.push(Object.assign({id:s.id},x));
+          else if(x.kind==="account")accounts.push(Object.assign({id:s.id},x));});
         const ids=new Set(projects.map(p=>p.id));
-        for(const lp of S.projects){ if(!ids.has(lp.id)){projects.push(lp); saveProject(lp);} }
-        S.projects=projects.map(p=>p.status==="running"&&!S.busy?Object.assign(p,{status:"done"}):p);
-        if(settings){S.settings={brand:settings.brand||{},off:settings.off||{},extra:settings.extra||{}};}
-        else if(Object.keys(S.settings.brand||{}).length) saveSettings();
-        lsSave();
+        for(const lp of S.projects){if(!ids.has(lp.id)){projects.push(lp);saveProject(lp);}}
+        S.projects=projects.map(p=>{if(p.status==="running"&&!S.busy)p.status="done";if(!Array.isArray(p.queue))p.queue=[];return p;});
+        S.accounts=accounts;
+        if(settings){S.settings={brand:settings.brand||{},staff:Array.isArray(settings.staff)?settings.staff:null,leaderRule:settings.leaderRule||""};staff();}
+        saveSettings();
       }
-    }catch(e){console.warn("db",e); db=null;}
+    }catch(e){console.warn("db",e);db=null;}
   }
-  if(!S.busy) render(); else syncBusy();
+  if(!S.busy)render();else syncBusy();
 })();
 })();
 </script>
